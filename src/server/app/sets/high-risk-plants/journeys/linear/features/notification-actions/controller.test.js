@@ -135,24 +135,27 @@ describe('copy notification action', () => {
       expect(response.context.recoverableError).toBe(true)
     })
 
-    it('Should redirect to the source notification view with ?staleAction=1 on 409 STALE_CONCURRENCY_TOKEN from copy', async () => {
+    it('Should redirect to the source notification view with ?staleAction=1 on 409 STALE_CONCURRENCY_TOKEN from copy, registering no new notification', async () => {
       backendAnsweringCopyWith(() => ({
         body: JSON.stringify({ code: 'STALE_CONCURRENCY_TOKEN' }),
         status: 409
       }))
 
       const request = journeyRequest(backendJourneyId, { payload: copyPayload })
-      const response = await copyPost(request, stubH(request))
+      const h = stubH(request)
+      const response = await copyPost(request, h)
 
       expect(response.redirect).toBe(
         `${pagePath(backendJourneyId, CYA_SLUG)}?staleAction=1`
       )
+      expect(h.cookies).toEqual({})
       expectOneLogged(request.logger, {
         level: 'info',
         message: 'Copy refused as stale',
         fields: {
           journeyId: backendJourneyId,
-          reason: 'stale-concurrency-token'
+          reason: 'stale-concurrency-token',
+          postedConcurrencyToken: '0'
         }
       })
     })
