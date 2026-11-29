@@ -27,6 +27,7 @@ import { copy as hubCopy } from '../src/server/app/sets/high-risk-plants/journey
 import { copy as originCopy } from '../src/server/app/sets/high-risk-plants/journeys/linear/features/origin/copy/copy.en.js'
 import { copy as declarationCopy } from '../src/server/app/sets/high-risk-plants/journeys/linear/features/declaration/copy/copy.en.js'
 import { copy as amendCopy } from '../src/server/app/sets/high-risk-plants/journeys/linear/features/amend/copy/copy.en.js'
+import { copy as deleteCopy } from '../src/server/app/sets/high-risk-plants/journeys/linear/features/delete-notification/copy/copy.en.js'
 
 export { TECH_IMPORTS_NAME }
 
@@ -754,6 +755,32 @@ export const startNotificationAtOverview = async (page) => {
   await expect(page).toHaveURL(setUrl('/notifications/[^/]+$'))
   return reference
 }
+
+const deleteCardLink = (page, reference) =>
+  page.getByRole('link', {
+    name: `${sharedCopy.notificationActions.delete.text} (${reference})`
+  })
+
+/**
+ * Opens a notification's delete confirmation page from its card on the
+ * dashboard.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} reference - the notification's reference
+ */
+export const openDeleteConfirmation = async (page, reference) => {
+  await page.goto(BASE)
+  await deleteCardLink(page, reference).click()
+  await expect(
+    page.getByRole('heading', { name: deleteCopy.title, level: 1 })
+  ).toBeVisible()
+}
+
+export const rowFor = (page, label) =>
+  page
+    .getByRole('term')
+    .filter({ has: page.getByText(label, { exact: true }) })
+    .locator('..')
 
 /**
  * Answers the commodity-type question for a notification with no commodity

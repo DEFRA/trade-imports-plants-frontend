@@ -11,21 +11,33 @@ describe('delete-notification copy module', () => {
     }
   })
 
-  it('Should carry the four spec strings verbatim', () => {
+  it('Should carry the spec strings verbatim', () => {
     expect(copy).toEqual({
       title: 'Delete this notification?',
-      body: 'This cannot be undone.',
-      confirmButton: 'Yes, delete notification',
-      noLink: 'No, return to dashboard'
+      referenceNumberLabel: 'Reference number',
+      commodityLabel: 'Commodity',
+      numberLabel: 'Number',
+      originLabel: 'Origin',
+      notApplicable: 'Not applicable',
+      question: 'Confirm that you want to delete this notification.',
+      warning: 'This action cannot be undone.',
+      confirmButton: 'Yes, delete',
+      noLink: 'No, cancel'
     })
   })
 
-  it('Should carry the animals machine-draft Welsh for the same four leaves', () => {
+  it('Should carry the machine-draft Welsh for the same leaves', () => {
     expect(cy).toEqual({
       title: "Dileu'r hysbysiad hwn?",
-      body: 'Ni ellir dadwneud hyn.',
-      confirmButton: "Iawn, dileu'r hysbysiad",
-      noLink: "Na, dychwelyd i'r dangosfwrdd"
+      referenceNumberLabel: 'Rhif cyfeirnod',
+      commodityLabel: 'Nwydd',
+      numberLabel: 'Nifer',
+      originLabel: 'Tarddiad',
+      notApplicable: 'Amherthnasol',
+      question: "Cadarnhewch eich bod am ddileu'r hysbysiad hwn.",
+      warning: 'Ni ellir dadwneud y weithred hon.',
+      confirmButton: 'Iawn, dileu',
+      noLink: 'Na, canslo'
     })
   })
 })
