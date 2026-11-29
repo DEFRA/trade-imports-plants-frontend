@@ -10,6 +10,7 @@ import {
   records
 } from '../../../../../../engine/persistence/records.js'
 import {
+  expectOneLogged,
   fetchMock,
   journeyRequest,
   requestAsSessionHoldingNoJourney,
@@ -19,13 +20,15 @@ import {
 import { records as recordsStub } from '../../../../../../services/persistence/records/stub/index.js'
 import { records as realRecords } from '../../../../../../services/persistence/records/real/index.js'
 import { useStubbedHighRiskPlantsJourney } from '../../test-support.js'
-import { routes } from './controller.js'
+import { DELETE_REFUSAL, routes } from './controller.js'
 
 const get = routes.find((route) => route.method === 'GET').handler
 const post = routes.find((route) => route.method === 'POST').handler
 
 const view =
   'high-risk-plants/journeys/linear/features/delete-notification/template'
+
+const DELETE_REFUSED_MESSAGE = 'Delete refused'
 
 const NOT_APPLICABLE = 'Not applicable'
 
@@ -79,21 +82,41 @@ describe('delete notification routes', () => {
     ).toEqual([])
   })
 
-  it('Should handle an already-deleted journey without another transition', async () => {
+  it('Should handle an already-deleted journey without another transition, logging the refusal once from each handler', async () => {
     const journey = await records.create()
     await records.softDelete(journey.journeyId)
+    const getRequest = journeyRequest(journey.journeyId)
+    const postRequest = journeyRequest(journey.journeyId)
 
-    expect(await get(journeyRequest(journey.journeyId), stubH())).toEqual({
+    expect(await get(getRequest, stubH())).toEqual({
       redirect: SET_BASE
     })
-    expect(await post(journeyRequest(journey.journeyId), stubH())).toEqual({
+    expect(await post(postRequest, stubH())).toEqual({
       redirect: SET_BASE
+    })
+    expectOneLogged(getRequest.logger, {
+      level: 'info',
+      fields: {
+        journeyId: journey.journeyId,
+        status: DELETED,
+        refusal: DELETE_REFUSAL.notDeletable
+      },
+      message: DELETE_REFUSED_MESSAGE
+    })
+    expectOneLogged(postRequest.logger, {
+      level: 'info',
+      fields: {
+        journeyId: journey.journeyId,
+        status: DELETED,
+        refusal: DELETE_REFUSAL.notDeletable
+      },
+      message: DELETE_REFUSED_MESSAGE
     })
   })
 
-  it('Should refuse to disclose or delete a journey the session does not hold', async () => {
+  it('Should refuse to disclose or delete a journey the session does not hold, logging the refusal once from each handler', async () => {
     const journey = await records.create()
-    const { getResponse, postResponse } =
+    const { getRequest, postRequest, getResponse, postResponse } =
       await requestAsSessionHoldingNoJourney(journey.journeyId, { get, post })
 
     expect(getResponse).toEqual({ redirect: SET_BASE })
@@ -101,6 +124,22 @@ describe('delete notification routes', () => {
     expect((await records.load({ journeyId: journey.journeyId })).status).toBe(
       DRAFT
     )
+    expectOneLogged(getRequest.logger, {
+      level: 'info',
+      fields: {
+        journeyId: journey.journeyId,
+        refusal: DELETE_REFUSAL.notInSession
+      },
+      message: DELETE_REFUSED_MESSAGE
+    })
+    expectOneLogged(postRequest.logger, {
+      level: 'info',
+      fields: {
+        journeyId: journey.journeyId,
+        refusal: DELETE_REFUSAL.notInSession
+      },
+      message: DELETE_REFUSED_MESSAGE
+    })
   })
 
   it('Should re-render confirmation at 500 with the summary still shown after a backend failure', async () => {

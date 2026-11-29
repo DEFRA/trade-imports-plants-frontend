@@ -24,17 +24,6 @@ const commoditySummaryLabel = (lines) =>
     .map((category) => commoditiesCopy.categoryLabels[category])
     .join(', ')
 
-/**
- * The delete confirmation page's summary rows: the notification's reference
- * number, commodity categories, total quantity and country of origin, each
- * reading "Not applicable" where the notification carries no value.
- *
- * @param {object} journey - the notification, for its id.
- * @param {object} answers - the notification's answers.
- * @param {object} evaluation - the obligations evaluation the answers were
- * read with.
- * @returns {Promise<object[]>} the four summary rows, in order.
- */
 export const deleteSummaryRows = async (journey, answers, evaluation) => {
   const lines = linesOf(answers, evaluation)
   const origin = await countries.countryDisplayLabel(answers.countryOfOrigin)

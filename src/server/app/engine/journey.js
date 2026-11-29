@@ -160,13 +160,9 @@ export const amendableJourney = async (request, h, journeyId) => {
   return journey
 }
 
-export const amendJourney = async (request, h, journeyId) => {
-  const journey = await amendableJourney(request, h, journeyId)
-  if (!journey) {
-    return undefined
-  }
+export const amendJourney = async (request, _h, journey) => {
   const actor = buildActor(request.auth.credentials)
-  const editable = await records.amend(journeyId, actor)
+  const editable = await records.amend(journey.journeyId, actor)
   memoWrite(request, editable)
   return editable
 }

@@ -1093,6 +1093,18 @@ export const submitDeclarationFromCheckAnswers = async (page, reference) => {
 }
 
 /**
+ * Completes a seed-potato notification and submits it from the declaration.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @returns {Promise<string>} the notification's reference
+ */
+export const submitPotatoNotification = async (page) => {
+  const reference = await completePotatoNotification(page)
+  await submitDeclarationFromCheckAnswers(page, reference)
+  return reference
+}
+
+/**
  * The radio for one address on an address picker page.
  *
  * @param {import('@playwright/test').Page} page

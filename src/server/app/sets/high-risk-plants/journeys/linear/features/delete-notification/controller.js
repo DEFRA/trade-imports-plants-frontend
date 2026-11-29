@@ -20,6 +20,11 @@ import { deleteNotificationPage as page } from './page.js'
 const view = `${TEMPLATES}/features/delete-notification/template`
 const copy = copyFor({ en, cy })
 
+export const DELETE_REFUSAL = Object.freeze({
+  notInSession: 'not-in-session',
+  notDeletable: 'not-deletable'
+})
+
 const deletePath = (journeyId) => pagePath(journeyId, page.slug)
 const viewPath = (journeyId) => pagePath(journeyId, kit.CYA_SLUG)
 const deletable = (journey) =>
@@ -29,6 +34,11 @@ const deletable = (journey) =>
 
 const journeyBelongsToSession = (request) =>
   isKnownJourney(request, request.params.journeyId)
+
+const refuseDelete = (request, h, fields) => {
+  request.logger.info(fields, 'Delete refused')
+  return h.redirect(dashboardPath())
+}
 
 const render = async (
   h,
@@ -55,21 +65,35 @@ const render = async (
 
 const get = async (request, h) => {
   if (!(await journeyBelongsToSession(request))) {
-    return h.redirect(dashboardPath())
+    return refuseDelete(request, h, {
+      journeyId: request.params.journeyId,
+      refusal: DELETE_REFUSAL.notInSession
+    })
   }
   const { journey, answers, evaluation } = await state.get(request, h)
   return deletable(journey)
     ? render(h, journey, answers, evaluation)
-    : h.redirect(dashboardPath())
+    : refuseDelete(request, h, {
+        journeyId: journey.journeyId,
+        status: journey.status,
+        refusal: DELETE_REFUSAL.notDeletable
+      })
 }
 
 const post = async (request, h) => {
   if (!(await journeyBelongsToSession(request))) {
-    return h.redirect(dashboardPath())
+    return refuseDelete(request, h, {
+      journeyId: request.params.journeyId,
+      refusal: DELETE_REFUSAL.notInSession
+    })
   }
   const { journey, answers, evaluation } = await state.get(request, h)
   if (!deletable(journey)) {
-    return h.redirect(dashboardPath())
+    return refuseDelete(request, h, {
+      journeyId: journey.journeyId,
+      status: journey.status,
+      refusal: DELETE_REFUSAL.notDeletable
+    })
   }
 
   const { failure, value: deleted } = await kit.recoverableSave(

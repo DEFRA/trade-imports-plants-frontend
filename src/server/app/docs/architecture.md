@@ -186,6 +186,10 @@ it on the view and the template posts it back in a hidden field. A save whose
 token is stale throws `STALE_CONCURRENCY_TOKEN`. `kit.pageRoutes()` turns that
 into a redirect to the same page with `?staleAction=1`, and logs it.
 
+The amend confirmation page is an exception: it changes no answer, so its
+form posts the crumb alone and relies on the status re-check in
+`amendableJourney` to refuse an amend that is no longer possible.
+
 ### POST redirects
 
 A POST that saves redirects (post, redirect, get): to `kit.nextTarget()` on

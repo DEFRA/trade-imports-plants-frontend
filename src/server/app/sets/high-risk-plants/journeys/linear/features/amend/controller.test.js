@@ -2,6 +2,7 @@ import { SET_ID } from '../../../../set.js'
 import { describe, expect, it } from 'vitest'
 
 import { dashboardPath, pagePath } from '../../../../../../shared/paths.js'
+import { CYA_SLUG } from '../../../../../../shared/kit.js'
 import { useStubbedHighRiskPlantsJourney } from '../../test-support.js'
 import {
   AMEND,
@@ -19,9 +20,9 @@ import {
   stubH
 } from '../../../../../../engine/test-support.js'
 import { records as recordsStub } from '../../../../../../services/persistence/records/stub/index.js'
+import { BackendRequestError } from '../../../../../../services/persistence/records/errors.js'
+import { markErrorLogged } from '../../../../../../../common/helpers/logging/logged-error.js'
 import { routes } from './controller.js'
-
-const NOTIFICATION_VIEW_SLUG = 'notification-view'
 
 const get = routes.find((route) => route.method === 'GET').handler
 const post = routes.find((route) => route.method === 'POST').handler
@@ -46,9 +47,9 @@ describe('amend routes', () => {
     expect(response.context).toMatchObject({
       pageTitle: 'Amend notification',
       heading: 'Amend notification',
-      backLink: pagePath(journeyId, NOTIFICATION_VIEW_SLUG),
+      backLink: pagePath(journeyId, CYA_SLUG),
       confirmAction: pagePath(journeyId, 'amend'),
-      goBackHref: pagePath(journeyId, NOTIFICATION_VIEW_SLUG)
+      goBackHref: pagePath(journeyId, CYA_SLUG)
     })
     expect(response.context.copy.question).toBe(
       'Are you sure you want to change this notification?'
@@ -62,7 +63,7 @@ describe('amend routes', () => {
     const response = await post(journeyRequest(journeyId), stubH())
 
     expect(response).toEqual({
-      redirect: `${pagePath(journeyId, NOTIFICATION_VIEW_SLUG)}?from=dashboard`
+      redirect: `${pagePath(journeyId, CYA_SLUG)}?from=dashboard`
     })
     expect((await records.load({ journeyId })).status).toBe(AMEND)
   })
@@ -135,25 +136,7 @@ describe('amend routes', () => {
     expect((await records.load({ journeyId })).status).toBe(AMEND)
   })
 
-  it('Should change nothing and open the notification list when the notification stops being amendable between the eligibility check and the write', async () => {
-    const journeyId = await submittedJourney()
-    let loadCount = 0
-    configureRecords(SET_ID, {
-      ...recordsStub,
-      load: async (query) => {
-        loadCount += 1
-        const record = await recordsStub.load(query)
-        return loadCount === 1 ? record : { ...record, status: AMEND }
-      }
-    })
-
-    expect(await post(journeyRequest(journeyId), stubH())).toEqual({
-      redirect: dashboardPath()
-    })
-  })
-
-  it('Should re-render the confirmation at 500 with the recoverable-save banner after a backend failure', async () => {
-    const failure = loggedBackendRefusal('amend')
+  const postAmendWithFailure = async (failure) => {
     configureRecords(SET_ID, {
       ...recordsStub,
       amend: async () => {
@@ -164,6 +147,23 @@ describe('amend routes', () => {
     const request = journeyRequest(journeyId)
 
     const response = await post(request, stubH())
+    return { response, request, journeyId }
+  }
+
+  it('Should re-render the confirmation at 500 with the recoverable-save banner when the backend refuses the write for a notification that stopped being amendable between the eligibility check and the write', async () => {
+    const failure = markErrorLogged(
+      new BackendRequestError('amend', { status: 409, statusText: 'Conflict' })
+    )
+    const { response } = await postAmendWithFailure(failure)
+
+    expect(response.statusCode).toBe(500)
+    expect(response.context.recoverableError).toBe(true)
+  })
+
+  it('Should re-render the confirmation at 500 with the recoverable-save banner after a backend failure', async () => {
+    const { response, request, journeyId } = await postAmendWithFailure(
+      loggedBackendRefusal('amend')
+    )
 
     expect(response.statusCode).toBe(500)
     expect(response.context.recoverableError).toBe(true)

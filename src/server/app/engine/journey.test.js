@@ -1,6 +1,7 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fetchMock } from '../../common/test-helpers/dependency-answers.js'
 import {
+  amendableJourney,
   cancelAmendJourney,
   copyJourney,
   currentJourney,
@@ -183,30 +184,15 @@ describe('#currentJourney', () => {
   })
 })
 
-describe('#amendJourney', () => {
+describe('#amendableJourney', () => {
   beforeEach(useStubRecords)
-
-  it('Should open a submitted notification the session has not opened for amending and add it to the known list', async () => {
-    const journeyId = await submittedJourney()
-    const h = recordingH()
-
-    const editable = await amendJourney(
-      journeyRequest(journeyId, { knownJourneyIds: [] }),
-      h,
-      journeyId
-    )
-
-    expect(editable.status).toBe('amend')
-    expect((await store.get(journeyId)).status).toBe('amend')
-    expect(h.cookies[knownJourneysCookie()]).toEqual([journeyId])
-  })
 
   const expectAmendRefusedWithStatus = async (journeyId, status) => {
     const request = journeyRequest(journeyId, { knownJourneyIds: [journeyId] })
 
-    const editable = await amendJourney(request, recordingH(), journeyId)
+    const journey = await amendableJourney(request, recordingH(), journeyId)
 
-    expect(editable).toBeUndefined()
+    expect(journey).toBeUndefined()
     expect((await store.get(journeyId)).status).toBe(status)
     expect(request.logger.entries).toEqual([
       {
@@ -238,7 +224,7 @@ describe('#amendJourney', () => {
   })
 })
 
-describe('#amendJourney against the backend', () => {
+describe('#amendableJourney against the backend', () => {
   beforeEach(() => {
     configureRecords(SET_ID, recordsReal)
     configureSession(SET_ID, sessionStub)
@@ -249,9 +235,13 @@ describe('#amendJourney against the backend', () => {
     fetchMock.mockResponse('Not Found', { status: 404 })
     const request = journeyRequest(backendJourneyId, { knownJourneyIds: [] })
 
-    const editable = await amendJourney(request, recordingH(), backendJourneyId)
+    const journey = await amendableJourney(
+      request,
+      recordingH(),
+      backendJourneyId
+    )
 
-    expect(editable).toBeUndefined()
+    expect(journey).toBeUndefined()
     expect(
       fetchMock.requests().map(({ method, url }) => ({ method, url }))
     ).toEqual([
@@ -267,6 +257,36 @@ describe('#amendJourney against the backend', () => {
         message: 'Amend refused'
       }
     ])
+  })
+})
+
+describe('#amendJourney', () => {
+  beforeEach(useStubRecords)
+
+  it('Should open a submitted notification the session has not opened for amending and add it to the known list', async () => {
+    const journeyId = await submittedJourney()
+    const h = recordingH()
+    const request = journeyRequest(journeyId, { knownJourneyIds: [] })
+    const journey = await amendableJourney(request, h, journeyId)
+
+    const editable = await amendJourney(request, h, journey)
+
+    expect(editable.status).toBe('amend')
+    expect((await store.get(journeyId)).status).toBe('amend')
+    expect(h.cookies[knownJourneysCookie()]).toEqual([journeyId])
+  })
+
+  it('Should load the journey only once across a POST’s eligibility check and its amend write', async () => {
+    const journeyId = await submittedJourney()
+    const loadSpy = vi.spyOn(recordsStub, 'load')
+    const request = journeyRequest(journeyId, { knownJourneyIds: [journeyId] })
+    const h = recordingH()
+
+    const journey = await amendableJourney(request, h, journeyId)
+    await amendJourney(request, h, journey)
+
+    expect(loadSpy).toHaveBeenCalledTimes(1)
+    loadSpy.mockRestore()
   })
 })
 
@@ -430,7 +450,7 @@ describe('backend requests carry the authenticated actor', () => {
   it.each([
     [
       'amend',
-      (request, h) => amendJourney(request, h, backendJourneyId),
+      (request, h) => amendJourney(request, h, { journeyId: backendJourneyId }),
       `${notificationsUrl}/${backendJourneyId}/amend`
     ],
     [

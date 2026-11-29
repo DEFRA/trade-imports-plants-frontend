@@ -5,10 +5,9 @@ import {
 } from '../../../../../../../../../fit/set-base.js'
 import {
   amendFromCard,
-  completePotatoNotification,
   expectNoSeriousOrCriticalViolations,
   journeyStripStatus,
-  submitDeclarationFromCheckAnswers
+  submitPotatoNotification
 } from '../../../../../../../../../fit/high-risk-plants-journey.js'
 import { copy as checkAnswersCopy } from '../check-answers/copy/copy.en.js'
 import { expect, test } from '@playwright/test'
@@ -197,8 +196,7 @@ test.describe('dashboard feature — notification cards', () => {
   test('renders a submitted card with View, Amend and Delete notification, Amend a link', async ({
     page
   }) => {
-    const reference = await completePotatoNotification(page)
-    await submitDeclarationFromCheckAnswers(page, reference)
+    const reference = await submitPotatoNotification(page)
     await page.goto(BASE)
 
     await expect(
@@ -218,8 +216,7 @@ test.describe('dashboard feature — notification cards', () => {
   test('amending notification from its card reaches the review through the confirmation page', async ({
     page
   }) => {
-    const reference = await completePotatoNotification(page)
-    await submitDeclarationFromCheckAnswers(page, reference)
+    const reference = await submitPotatoNotification(page)
 
     await amendFromCard(page, reference)
 

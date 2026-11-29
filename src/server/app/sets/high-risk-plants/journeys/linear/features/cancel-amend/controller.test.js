@@ -2,6 +2,7 @@ import { SET_BASE, SET_ID } from '../../../../set.js'
 import { describe, expect, it } from 'vitest'
 
 import { pagePath } from '../../../../../../shared/paths.js'
+import { CYA_SLUG } from '../../../../../../shared/kit.js'
 import { assembleFulfilments } from '../../../../../../bridge/assemble-fulfilments.js'
 import { projectAnswers } from '../../../../../../bridge/fulfilments/index.js'
 import { useStubbedHighRiskPlantsJourney } from '../../test-support.js'
@@ -24,7 +25,6 @@ import {
 import { records as recordsStub } from '../../../../../../services/persistence/records/stub/index.js'
 import * as cancelAmend from './controller.js'
 
-const NOTIFICATION_VIEW_SLUG = 'notification-view'
 const CANCEL_AMEND_REFUSED_MESSAGE = 'Cancel amend refused'
 
 const { CANCEL_AMEND_REFUSAL } = cancelAmend
@@ -71,7 +71,7 @@ describe('cancel amendment routes', () => {
       pageTitle: 'Are you sure you want to cancel this amendment?',
       heading: 'Are you sure you want to cancel this amendment?',
       cancelAction: pagePath(journeyId, 'cancel-amend'),
-      goBackHref: pagePath(journeyId, NOTIFICATION_VIEW_SLUG)
+      goBackHref: pagePath(journeyId, CYA_SLUG)
     })
   })
 
@@ -81,7 +81,7 @@ describe('cancel amendment routes', () => {
     const response = await post(journeyRequest(journeyId), stubH())
 
     expect(response).toEqual({
-      redirect: `${pagePath(journeyId, NOTIFICATION_VIEW_SLUG)}?cancelled=1`
+      redirect: `${pagePath(journeyId, CYA_SLUG)}?cancelled=1`
     })
     const restored = await records.load({ journeyId })
     expect(restored.status).toBe(SUBMITTED)

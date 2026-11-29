@@ -19,16 +19,6 @@ import { copy as sharedCy } from '../../../../../../../../shared/copy.cy.js'
 const copy = copyFor({ en, cy })
 const sharedCopy = copyFor({ en: sharedEn, cy: sharedCy })
 
-/**
- * The actions one notification card offers, in the order they are rendered.
- *
- * Every action carries an `href`, which the summary card renders as a link in
- * its action list, named by the card title. There is no Copy as new action:
- * it is parked with reuse-previous-consignment.
- *
- * @param {object} journey - the marshalled list row.
- * @returns {object[]} the actions for this row's status.
- */
 export const rowActions = (journey) => {
   const deleteAction = {
     text: sharedCopy.notificationActions.delete.text,

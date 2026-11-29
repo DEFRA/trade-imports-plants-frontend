@@ -209,37 +209,32 @@ describe('records durable port', () => {
     })
   })
 
-  it('Should copy source content into one new draft per concurrency token', async () => {
+  it('Should create a separate draft for each copy of an unchanged source', async () => {
     const source = await records.create()
     await records.replaceFulfilment(
       source.journeyId,
       scalarFulfilment(VALUE_ONE)
     )
 
-    const first = await records.copy(source.journeyId, 'copy-key')
-    const retry = await records.copy(source.journeyId, 'copy-key')
-    const deliberateSecond = await records.copy(source.journeyId, 'another-key')
+    const first = await records.copy(source.journeyId)
+    const second = await records.copy(source.journeyId)
 
+    expect(first.journeyId).not.toBe(source.journeyId)
+    expect(second.journeyId).not.toBe(first.journeyId)
     expect(first).toMatchObject({
       status: DRAFT,
       fulfilment: scalarFulfilment(VALUE_ONE)
     })
-    expect(first.journeyId).not.toBe(source.journeyId)
-    expect(retry.journeyId).toBe(first.journeyId)
-    expect(deliberateSecond.journeyId).not.toBe(first.journeyId)
+    expect(second).toMatchObject({
+      status: DRAFT,
+      fulfilment: scalarFulfilment(VALUE_ONE)
+    })
   })
 
-  it('Should scope the copy concurrency-token deduplication to the source reference', async () => {
-    const sourceA = await records.create()
-    const sourceB = await records.create()
-
-    const copyA = await records.copy(sourceA.journeyId, 'same-key')
-    const copyB = await records.copy(sourceB.journeyId, 'same-key')
-
-    expect(copyB.journeyId).not.toBe(copyA.journeyId)
-    await expect(
-      records.copy(UNKNOWN_JOURNEY_ID, 'unknown-source-key')
-    ).rejects.toThrow(/Unknown journey/)
+  it('Should refuse a copy of an unknown journey', async () => {
+    await expect(records.copy(UNKNOWN_JOURNEY_ID)).rejects.toThrow(
+      /Unknown journey/
+    )
   })
 
   it('Should soft-delete idempotently and exclude the journey from lists', async () => {

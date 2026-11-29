@@ -1,12 +1,11 @@
 import { expect, test } from '@playwright/test'
 import { BASE } from '../../../../../../../../../fit/set-base.js'
 import {
-  completePotatoNotification,
   confirmAmendment,
   expectNoSeriousOrCriticalViolations,
   journeyStripStatus,
   openAmendConfirmationFromCard,
-  submitDeclarationFromCheckAnswers,
+  submitPotatoNotification,
   viewHeaderTag,
   withoutJavaScript
 } from '../../../../../../../../../fit/high-risk-plants-journey.js'
@@ -23,18 +22,12 @@ const amendForm = (page) =>
     .locator('form')
     .filter({ has: page.getByRole('button', { name: copy.confirmButton }) })
 
-const submittedReference = async (page) => {
-  const reference = await completePotatoNotification(page)
-  await submitDeclarationFromCheckAnswers(page, reference)
-  return reference
-}
-
 test.describe('amend feature', () => {
   let reference
 
   test.beforeEach(async ({ page }) => {
     await signIn(page)
-    reference = await submittedReference(page)
+    reference = await submitPotatoNotification(page)
     await openAmendConfirmationFromCard(page, reference)
   })
 
@@ -159,7 +152,7 @@ test.describe('amend feature without JavaScript', () => {
     browser
   }) => {
     await signIn(page)
-    const reference = await submittedReference(page)
+    const reference = await submitPotatoNotification(page)
     await withoutJavaScript(page, browser, async (noJs) => {
       await openAmendConfirmationFromCard(noJs, reference)
 

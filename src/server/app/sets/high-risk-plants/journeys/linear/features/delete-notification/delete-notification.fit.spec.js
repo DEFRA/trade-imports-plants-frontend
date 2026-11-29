@@ -2,13 +2,12 @@ import { expect, test } from '@playwright/test'
 
 import {
   amendFromCard,
-  completePotatoNotification,
   expectNoSeriousOrCriticalViolations,
   openDeleteConfirmation,
   rowFor,
   startNotification,
   startNotificationAtOverview,
-  submitDeclarationFromCheckAnswers
+  submitPotatoNotification
 } from '../../../../../../../../../fit/high-risk-plants-journey.js'
 import {
   BASE,
@@ -20,12 +19,6 @@ import { copy as sharedCopy } from '../../../../../../shared/copy.en.js'
 import { copy } from './copy/copy.en.js'
 
 const NOT_APPLICABLE = copy.notApplicable
-
-const submitPotatoNotification = async (page) => {
-  const reference = await completePotatoNotification(page)
-  await submitDeclarationFromCheckAnswers(page, reference)
-  return reference
-}
 
 test.describe('delete-notification feature', () => {
   test.beforeEach(async ({ page }) => {
@@ -156,6 +149,9 @@ test.describe('delete-notification feature (draft with no answer entered)', () =
       rowFor(page, copy.commodityLabel).getByText(NOT_APPLICABLE)
     ).toBeVisible()
     await expect(
+      rowFor(page, copy.numberLabel).getByText(NOT_APPLICABLE)
+    ).toBeVisible()
+    await expect(
       rowFor(page, copy.originLabel).getByText(NOT_APPLICABLE)
     ).toBeVisible()
     await expect(page.getByRole('link', { name: copy.noLink })).toHaveAttribute(
@@ -174,6 +170,15 @@ test.describe('delete-notification feature (draft with no answer entered)', () =
     ).toBeVisible()
     await openDeleteConfirmation(page, reference)
     await expect(page.getByRole('heading', { name: copy.title })).toBeVisible()
+
+    await page
+      .getByRole('link', { name: sharedCopy.layout.back, exact: true })
+      .click()
+
+    await expect(page).toHaveURL(commodityTypeUrl)
+    await expect(
+      page.getByRole('heading', { name: commodityTypeCopy.title })
+    ).toBeVisible()
   })
 })
 
