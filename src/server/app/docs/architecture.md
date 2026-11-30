@@ -80,7 +80,9 @@ and sends any other notification on a guarded path to the journey's entry page.
 On a guarded path, the guard itself answers a notification that cannot be found
 with the service's standard page not found (404), on every page, the review
 included, before any page runs, and sends nothing to the entry page or the
-notification list. An exempt path's own page answers not found the same way.
+notification list. Of the exempt paths, cancel-amend and delete answer a
+reference they cannot find with the same standard page not found; the amend
+page and the copy post open the set's own notification list.
 Journeys may use their own set and L2 APIs. They do not import another journey or
 another set.
 
@@ -183,6 +185,10 @@ Every journey page carries the journey's `concurrencyToken`: `kit.base()` puts
 it on the view and the template posts it back in a hidden field. A save whose
 token is stale throws `STALE_CONCURRENCY_TOKEN`. `kit.pageRoutes()` turns that
 into a redirect to the same page with `?staleAction=1`, and logs it.
+
+The amend confirmation page is an exception: it changes no answer, so its
+form posts the crumb alone and relies on the status re-check in
+`amendableJourney` to refuse an amend that is no longer possible.
 
 ### POST redirects
 
