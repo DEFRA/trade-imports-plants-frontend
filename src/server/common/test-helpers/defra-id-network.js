@@ -1,3 +1,5 @@
+import diagnosticsChannel from 'node:diagnostics_channel'
+
 import nock from 'nock'
 import { afterEach, beforeEach, expect, vi } from 'vitest'
 
@@ -101,7 +103,10 @@ export const useDefraIdNetwork = () => {
 
   const interceptDefraId = () => nock(DEFRA_ID_ORIGIN)
 
-  const recordDiscoveryAttempt = (request) => {
+  const recordDiscoveryAttempt = ({ request }) => {
+    if (request.path !== DISCOVERY_PATH) {
+      return
+    }
     const attempt = {}
     discoveryAttempts.push(attempt)
     request.once('close', () => {
@@ -109,8 +114,22 @@ export const useDefraIdNetwork = () => {
     })
   }
 
+  beforeEach(() => {
+    diagnosticsChannel.subscribe(
+      'http.client.request.start',
+      recordDiscoveryAttempt
+    )
+  })
+
+  afterEach(() => {
+    diagnosticsChannel.unsubscribe(
+      'http.client.request.start',
+      recordDiscoveryAttempt
+    )
+  })
+
   const interceptDiscovery = (origin = DEFRA_ID_ORIGIN) =>
-    nock(origin).on('request', recordDiscoveryAttempt).get(DISCOVERY_PATH)
+    nock(origin).get(DISCOVERY_PATH)
 
   const untilDiscoveryRetryWaits = (attempt) =>
     onEventLoopUntil(
