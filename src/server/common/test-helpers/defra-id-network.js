@@ -53,6 +53,39 @@ const onEventLoopUntil = async (done, failure) => {
   }
 }
 
+const recordDiscoveryAttemptsEachTest = () => {
+  const HTTP_CLIENT_REQUEST_START = 'http.client.request.start'
+  const discoveryAttempts = []
+
+  const recordDiscoveryAttempt = ({ request }) => {
+    if (request.path !== DISCOVERY_PATH) {
+      return
+    }
+    const attempt = {}
+    discoveryAttempts.push(attempt)
+    request.once('close', () => {
+      attempt.endedAt = Date.now()
+    })
+  }
+
+  beforeEach(() => {
+    discoveryAttempts.length = 0
+    diagnosticsChannel.subscribe(
+      HTTP_CLIENT_REQUEST_START,
+      recordDiscoveryAttempt
+    )
+  })
+
+  afterEach(() => {
+    diagnosticsChannel.unsubscribe(
+      HTTP_CLIENT_REQUEST_START,
+      recordDiscoveryAttempt
+    )
+  })
+
+  return discoveryAttempts
+}
+
 /**
  * Points Defra ID discovery at a host that only nock answers, and refuses every
  * other outbound connection, during each test of the enclosing `describe`.
@@ -88,12 +121,11 @@ export const useDefraIdNetwork = () => {
   const discoverAt = (origin) =>
     config.set('defraId.oidcDiscoveryUrl', `${origin}${DISCOVERY_PATH}`)
 
-  let discoveryAttempts
+  const discoveryAttempts = recordDiscoveryAttemptsEachTest()
 
   beforeEach(() => {
     nock.disableNetConnect()
     discoverAt(DEFRA_ID_ORIGIN)
-    discoveryAttempts = []
   })
 
   afterEach(() => {
@@ -102,31 +134,6 @@ export const useDefraIdNetwork = () => {
   })
 
   const interceptDefraId = () => nock(DEFRA_ID_ORIGIN)
-
-  const recordDiscoveryAttempt = ({ request }) => {
-    if (request.path !== DISCOVERY_PATH) {
-      return
-    }
-    const attempt = {}
-    discoveryAttempts.push(attempt)
-    request.once('close', () => {
-      attempt.endedAt = Date.now()
-    })
-  }
-
-  beforeEach(() => {
-    diagnosticsChannel.subscribe(
-      'http.client.request.start',
-      recordDiscoveryAttempt
-    )
-  })
-
-  afterEach(() => {
-    diagnosticsChannel.unsubscribe(
-      'http.client.request.start',
-      recordDiscoveryAttempt
-    )
-  })
 
   const interceptDiscovery = (origin = DEFRA_ID_ORIGIN) =>
     nock(origin).get(DISCOVERY_PATH)
