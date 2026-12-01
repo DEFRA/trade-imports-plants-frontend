@@ -129,7 +129,7 @@ export const describePageServedWhenNotAsAsked = ({
         level: 'info',
         message: expect.stringMatching(
           new RegExp(
-            `^Address picker page is past the last page, serving the last page for fieldName \\S+, requestedPage ${pastTheLastPage}, servedPage ${lastPage}$`
+            String.raw`^Address picker page is past the last page, serving the last page for fieldName \S+, requestedPage ${pastTheLastPage}, servedPage ${lastPage}$`
           )
         ),
         fields: { event: { reference: result.journeyId } }
@@ -144,12 +144,13 @@ export const describePageServedWhenNotAsAsked = ({
           query: { page: asked }
         })
 
+        const askedPattern = asked.replace('.', String.raw`\.`)
         expect(result.view.context.picker.page).toBe(FIRST_PAGE)
         expectOneLogged(result.logger, {
           level: 'info',
           message: expect.stringMatching(
             new RegExp(
-              `^Address picker page is not a page number, serving the first page for fieldName \\S+, requestedPage ${asked.replace('.', '\\.')}, servedPage ${FIRST_PAGE}$`
+              String.raw`^Address picker page is not a page number, serving the first page for fieldName \S+, requestedPage ${askedPattern}, servedPage ${FIRST_PAGE}$`
             )
           ),
           fields: { event: { reference: result.journeyId } }
