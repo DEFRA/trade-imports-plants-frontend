@@ -139,12 +139,10 @@ describe('declaration', () => {
     expect((await store.get(id)).status).toBe(state.DRAFT)
     expectOneLogged(request.logger, {
       level: 'info',
-      fields: {
-        journeyId: id,
-        refusal: DECLARATION_REFUSAL.review,
-        concurrencyToken: expect.any(Number)
-      },
-      message: 'Declaration refused'
+      fields: { event: { reference: id, reason: DECLARATION_REFUSAL.review } },
+      message: expect.stringMatching(
+        /^Declaration refused for concurrencyToken \d+$/
+      )
     })
   })
 

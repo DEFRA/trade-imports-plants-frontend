@@ -13,7 +13,11 @@ import { configureRecords } from '../../../../../engine/persistence/records.js'
 import { configureSession } from '../../../../../engine/persistence/session.js'
 import { records as recordsStub } from '../../../../../services/persistence/records/stub/index.js'
 import { session as sessionStub } from '../../../../../services/persistence/session/stub.js'
-import { journeyRequest, stubH } from '../../../../../engine/test-support.js'
+import {
+  ecsLine,
+  journeyRequest,
+  stubH
+} from '../../../../../engine/test-support.js'
 import { installHighRiskPlantsJourney } from '../test-support.js'
 import { SESSION_COOKIE_NAMES } from '../config.js'
 import { useInsFrontendBaseUrl } from '../../../../../../common/test-helpers/use-ins-frontend-base-url.js'
@@ -173,11 +177,11 @@ describe('#entryGuardTarget', () => {
     await entryGuardTarget(request, stubH(request))
 
     expect(request.logger.entries).toEqual([
-      {
+      ecsLine({
         level: 'info',
-        fields: { journeyId, path: hubPath(journeyId) },
+        fields: { event: { reference: journeyId } },
         message: 'No answer entered, sent to the first page'
-      }
+      })
     ])
   })
 

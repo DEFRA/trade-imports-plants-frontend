@@ -1,3 +1,5 @@
+import { journeyEventFields } from '../../../../../../../common/helpers/logging/log-fields.js'
+import { messageNaming } from '../../../../../../../common/helpers/logging/message-naming.js'
 import {
   dashboardPath,
   pagePath,
@@ -22,13 +24,14 @@ const get = async (request, h) => {
   const { journey, answers } = await state.get(request, h)
   if (journey.status !== state.SUBMITTED) {
     request.logger.info(
-      {
+      journeyEventFields({
         journeyId: journey.journeyId,
+        reason: 'not-submitted'
+      }),
+      messageNaming('Confirmation refused', {
         status: journey.status,
-        organisationId: organisationIdOf(request),
-        refusal: 'not-submitted'
-      },
-      'Confirmation refused'
+        organisationId: organisationIdOf(request)
+      })
     )
     return h.redirect(pagePath(journey.journeyId, declarationPage.slug))
   }

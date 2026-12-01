@@ -15,6 +15,7 @@ import {
 import { store } from '../../../../../../engine/store.js'
 import {
   expectOneSaveFallbackLogged,
+  ecsLine,
   journeyRequest,
   loggedBackendRefusal,
   stubH
@@ -75,11 +76,13 @@ describe('amend routes', () => {
     await post(request, stubH())
 
     expect(request.logger.entries).toEqual([
-      {
+      ecsLine({
         level: 'info',
-        fields: { journeyId, organisationId: expect.any(String) },
-        message: 'Amendment started'
-      }
+        fields: { event: { reference: journeyId } },
+        message: expect.stringMatching(
+          /^Amendment started for organisationId \S+$/
+        )
+      })
     ])
   })
 

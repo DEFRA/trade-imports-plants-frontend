@@ -7,7 +7,9 @@ import {
 } from '../../../../test/fixtures/index.js'
 import { AMEND, DRAFT } from '../engine/index.js'
 import {
+  ecsLine,
   expectOneLogged,
+  saveFallbackLine,
   expectOneRefusalLogged,
   expectOneSaveFallbackLogged,
   journeyRequest,
@@ -158,14 +160,12 @@ describe('#pageRoutes — a save refused as stale', () => {
       redirect:
         '/notifications/journey-1/origin?from=notification-view&staleAction=1'
     })
-    expect(request.logger.entries).toEqual([
-      {
-        level: 'info',
-        fields: { journeyId: 'journey-1', postedConcurrencyToken: '3' },
-        message:
-          'Save refused: the notification changed since the page was shown'
-      }
-    ])
+    expectOneLogged(request.logger, {
+      level: 'info',
+      fields: { event: { reference: 'journey-1' } },
+      message:
+        'Save refused: the notification changed since the page was shown for postedConcurrencyToken 3'
+    })
   })
 })
 
@@ -225,7 +225,14 @@ describe('#recoverableSave', () => {
     expectOneLogged(request.logger, {
       level: 'warn',
       message: SAVE_FALLBACK_LOG_MESSAGE,
-      fields: { journeyId: 'journey-1', err: failure }
+      fields: {
+        event: { reference: 'journey-1' },
+        error: {
+          type: 'BackendRequestError',
+          message: failure.message,
+          stack_trace: expect.stringMatching(/^BackendRequestError: /)
+        }
+      }
     })
   })
 
@@ -285,15 +292,8 @@ describe('#recoverableSave', () => {
           stack_trace: expect.stringMatching(/^BackendRequestError: /)
         })
       }),
-      expect.objectContaining({
-        'log.level': 'warn',
-        message: SAVE_FALLBACK_LOG_MESSAGE,
-        journeyId: 'journey-1'
-      })
+      ecsLine(saveFallbackLine({ journeyId: 'journey-1' }))
     ])
-    expect(
-      ecsLog.linesWithMessage(SAVE_FALLBACK_LOG_MESSAGE)[0]
-    ).not.toHaveProperty('error')
   })
 
   it('Should rethrow a stale concurrency token without logging it', async () => {
@@ -342,8 +342,8 @@ describe('#logRefusal', () => {
 
     expectOneLogged(request.logger, {
       level: 'info',
-      fields: { journeyId: 'journey-1', errorCodes: ['postcode', 'email'] },
-      message: REFUSAL_LOG_MESSAGE
+      fields: { event: { reference: 'journey-1' } },
+      message: `${REFUSAL_LOG_MESSAGE} for errorCodes postcode,email`
     })
   })
 

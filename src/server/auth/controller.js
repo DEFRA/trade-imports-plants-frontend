@@ -20,10 +20,7 @@ export const authController = {
 
       if (!request.auth.isAuthenticated) {
         request.logger?.error(
-          {
-            bellError: request.auth.error,
-            state: request.query?.state
-          },
+          { err: request.auth.error },
           'Bell auth failed for /auth/sign-in-oidc'
         )
         return h.view(
@@ -36,7 +33,6 @@ export const authController = {
 
       if (!profile.organisationId) {
         request.logger?.error(
-          { crn: profile.crn },
           'Sign-in rejected: missing organisationId in Defra ID token'
         )
         return h.view(

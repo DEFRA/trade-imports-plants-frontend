@@ -6,6 +6,7 @@ import {
   trailRequestOf
 } from '../engine/test-support.js'
 import { dashboardPath, hubPath, pagePath } from './paths.js'
+import { messageNaming } from '../../common/helpers/logging/message-naming.js'
 import {
   carryTrail,
   LONGEST_TRAIL,
@@ -96,11 +97,8 @@ describe('the trail of places the trader came from', () => {
       expect(carryTrail(request, HREF)).toBe(HREF)
       expectOneLogged(request.logger, {
         level: 'warn',
-        fields: expect.objectContaining({
-          journeyId: 'j-1',
-          trail: 'https://elsewhere.test'
-        }),
-        message: UNRECOGNISED_TRAIL_MESSAGE
+        fields: { event: { reference: 'j-1' } },
+        message: `${UNRECOGNISED_TRAIL_MESSAGE} for trail https://elsewhere.test`
       })
     })
   })
@@ -160,13 +158,11 @@ describe('the trail of places the trader came from', () => {
         )
         expectOneLogged(request.logger, {
           level: 'warn',
-          fields: {
-            journeyId: 'j-1',
-            route: SCALARS_ROUTE_PATH,
+          fields: { event: { reference: 'j-1' } },
+          message: messageNaming(UNRECOGNISED_TRAIL_MESSAGE, {
             trail,
             fallback: '/fallback'
-          },
-          message: UNRECOGNISED_TRAIL_MESSAGE
+          })
         })
       }
     )
@@ -231,12 +227,8 @@ describe('#readReturnMarker — the page a request says it came from', () => {
     expect(readReturnMarker(request, allowedSlugs)).toEqual({})
     expectOneLogged(request.logger, {
       level: 'warn',
-      fields: {
-        journeyId: 'j-1',
-        route: SCALARS_ROUTE_PATH,
-        received: REFUSED_RETURN
-      },
-      message: REFUSED_MARKER_MESSAGE
+      fields: { event: { reference: 'j-1' } },
+      message: `${REFUSED_MARKER_MESSAGE} for received ${REFUSED_RETURN}`
     })
   })
 
@@ -254,7 +246,9 @@ describe('#readReturnMarker — the page a request says it came from', () => {
 
     readReturnMarker(request, allowedSlugs)
 
-    expect(request.logger.entries[0].fields.received).toBe('x'.repeat(200))
+    expect(request.logger.entries[0].message).toBe(
+      `${REFUSED_MARKER_MESSAGE} for received ${'x'.repeat(200)}`
+    )
   })
 
   it('Should log an unrecognised trail and a refused marker on one request once each', () => {
@@ -267,8 +261,8 @@ describe('#readReturnMarker — the page a request says it came from', () => {
     readReturnMarker(request, allowedSlugs)
 
     expect(request.logger.entries.map(({ message }) => message)).toEqual([
-      UNRECOGNISED_TRAIL_MESSAGE,
-      REFUSED_MARKER_MESSAGE
+      expect.stringMatching(new RegExp(`^${UNRECOGNISED_TRAIL_MESSAGE} for `)),
+      `${REFUSED_MARKER_MESSAGE} for received ${REFUSED_RETURN}`
     ])
   })
 })

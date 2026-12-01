@@ -37,15 +37,8 @@ describe('#nextTarget — Save and continue when a required earlier answer is mi
     )
     expectOneLogged(request.logger, {
       level: 'info',
-      fields: {
-        journeyId: JOURNEY_ID,
-        route: `/notifications/{journeyId}/${originPage.slug}`,
-        savedPageId: originPage.id,
-        unopenedPageId: arrivalStatusPage.id,
-        missingAnswerIds: ['commodityType']
-      },
-      message:
-        'Save and continue opened the page that asks for a missing earlier answer'
+      fields: { event: { reference: JOURNEY_ID } },
+      message: `Save and continue opened the page that asks for a missing earlier answer for savedPageId ${originPage.id}, unopenedPageId ${arrivalStatusPage.id}, missingAnswerIds commodityType`
     })
   })
 

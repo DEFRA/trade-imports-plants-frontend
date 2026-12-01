@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { driveHandler } from '../../../../../../engine/test-support.js'
+import {
+  driveHandler,
+  expectOneLogged
+} from '../../../../../../engine/test-support.js'
 import { offeredForRole } from '../../../../../../services/address-book/index.js'
 import { STUB_BOOK } from '../../../../../../services/address-book/stub/index.js'
 import { useStubbedHighRiskPlantsJourney } from '../../test-support.js'
@@ -122,17 +125,15 @@ export const describePageServedWhenNotAsAsked = ({
       })
 
       expect(result.view.context.picker.page).toBe(lastPage)
-      expect(result.logger.entries).toEqual([
-        {
-          level: 'info',
-          message:
-            'Address picker page is past the last page, serving the last page',
-          fields: expect.objectContaining({
-            requestedPage: pastTheLastPage,
-            servedPage: lastPage
-          })
-        }
-      ])
+      expectOneLogged(result.logger, {
+        level: 'info',
+        message: expect.stringMatching(
+          new RegExp(
+            `^Address picker page is past the last page, serving the last page for fieldName \\S+, requestedPage ${pastTheLastPage}, servedPage ${lastPage}$`
+          )
+        ),
+        fields: { event: { reference: result.journeyId } }
+      })
     })
 
     it.each(['nonsense', '3abc', '2.9', '1e3', '0', '-1'])(
@@ -144,17 +145,15 @@ export const describePageServedWhenNotAsAsked = ({
         })
 
         expect(result.view.context.picker.page).toBe(FIRST_PAGE)
-        expect(result.logger.entries).toEqual([
-          {
-            level: 'info',
-            message:
-              'Address picker page is not a page number, serving the first page',
-            fields: expect.objectContaining({
-              requestedPage: asked,
-              servedPage: FIRST_PAGE
-            })
-          }
-        ])
+        expectOneLogged(result.logger, {
+          level: 'info',
+          message: expect.stringMatching(
+            new RegExp(
+              `^Address picker page is not a page number, serving the first page for fieldName \\S+, requestedPage ${asked.replace('.', '\\.')}, servedPage ${FIRST_PAGE}$`
+            )
+          ),
+          fields: { event: { reference: result.journeyId } }
+        })
       }
     )
   })
