@@ -1,5 +1,5 @@
 import hapi from '@hapi/hapi'
-import { beforeEach, describe, expect, test } from 'vitest'
+import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 
 import { requestLogger } from './request-logger.js'
 import {
@@ -30,6 +30,7 @@ describe('#requestLogger', () => {
 })
 
 const PAGE_PATH = '/notifications/journey-1'
+const BROKEN_PATH = '/broken'
 const PAGE_SHOWN = 'Page shown'
 const PAGE_FAILED = 'Page failed'
 const INFO = 'info'
@@ -38,7 +39,7 @@ describe('#requestLogger lines', () => {
   const ecsLog = recordEcsLogLines()
   let server
 
-  beforeEach(async () => {
+  beforeAll(async () => {
     server = hapi.server()
     await server.register(requestLogger)
     server.route([
@@ -52,7 +53,7 @@ describe('#requestLogger lines', () => {
       },
       {
         method: 'GET',
-        path: '/broken',
+        path: BROKEN_PATH,
         handler: () => {
           throw new Error(PAGE_FAILED)
         }
@@ -60,6 +61,7 @@ describe('#requestLogger lines', () => {
     ])
   })
 
+  afterAll(() => server.stop({ timeout: 0 }))
   test('Should write a page line with only the request path from the request', async () => {
     await server.inject(PAGE_PATH)
 
@@ -90,13 +92,15 @@ describe('#requestLogger lines', () => {
   })
 
   test('Should write a failed request as an error line with the error, and the completed request with status 500', async () => {
-    await server.inject('/broken')
+    await server.inject(BROKEN_PATH)
 
     expect(ecsLog.levelledMessages()).toEqual([
       { level: 'error', message: PAGE_FAILED },
       {
         level: INFO,
-        message: expect.stringMatching(/^\[response\] get \/broken 500 /)
+        message: expect.stringMatching(
+          new RegExp(`^\\[response\\] get ${BROKEN_PATH} 500 `)
+        )
       }
     ])
     expect(ecsLog.linesAtLevel('error')).toEqual([
@@ -104,11 +108,13 @@ describe('#requestLogger lines', () => {
         ...ECS_PLATFORM_FIELDS,
         'log.level': 'error',
         message: PAGE_FAILED,
-        url: { path: '/broken' },
+        url: { path: BROKEN_PATH },
         error: {
           type: 'Error',
           message: PAGE_FAILED,
-          stack_trace: expect.stringMatching(/^Error: Page failed\n/)
+          stack_trace: expect.stringMatching(
+            new RegExp(`^Error: ${PAGE_FAILED}\n`)
+          )
         }
       }
     ])
