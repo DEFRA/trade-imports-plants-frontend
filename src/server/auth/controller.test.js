@@ -76,6 +76,13 @@ describe('#authController', () => {
       auth: defraIdAuth(profileOverrides)
     })
 
+  const signInOidcUnauthenticated = (options = {}) =>
+    server.inject({
+      method: 'GET',
+      url: `${SIGN_IN_OIDC_URL}?code=unused&state=unmatched&refresh=1`,
+      ...options
+    })
+
   beforeAll(async () => {
     config.set('stubMode', false)
     vi.stubGlobal(
@@ -231,10 +238,7 @@ describe('#authController', () => {
     })
 
     test('GET /auth/sign-in-oidc logs a sign-in Bell did not authenticate at error, with its error', async () => {
-      await server.inject({
-        method: 'GET',
-        url: `${SIGN_IN_OIDC_URL}?code=unused&state=unmatched&refresh=1`
-      })
+      await signInOidcUnauthenticated()
 
       expect(ecsLog.linesAtLevel('error')).toEqual([
         {
@@ -277,9 +281,7 @@ describe('#authController', () => {
     })
 
     test('GET /auth/sign-in-oidc records the Defra ID token exchange as failed when sign-in is not authenticated', async () => {
-      const { statusCode, payload } = await server.inject({
-        method: 'GET',
-        url: `${SIGN_IN_OIDC_URL}?code=unused&state=unmatched&refresh=1`,
+      const { statusCode, payload } = await signInOidcUnauthenticated({
         app: { [TOKEN_EXCHANGE_STARTED_AT_KEY]: performance.now() }
       })
 
