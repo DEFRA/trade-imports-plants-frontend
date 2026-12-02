@@ -18,6 +18,18 @@ describe('publish metrics', () => {
   const ecsLog = recordEcsLogLines()
   const emf = recordEmfDocuments()
 
+  const failEveryFlush = () => {
+    const metricsLogger = {
+      setNamespace: vi.fn(() => metricsLogger),
+      putMetric: vi.fn(() => metricsLogger),
+      flush: vi.fn().mockRejectedValue(new Error('agent unavailable'))
+    }
+    const getMetricsLogger = vi
+      .spyOn(Metrics.prototype, 'getMetricsLogger')
+      .mockReturnValue(metricsLogger)
+    onTestFinished(() => getMetricsLogger.mockRestore())
+  }
+
   test('counting an event publishes a count of 1 with exactly the dimensions given', async () => {
     countEventInBackground('journey.validation.failure', { page: 'origin' })
 
@@ -50,15 +62,7 @@ describe('publish metrics', () => {
   })
 
   test('a document that cannot be written is logged at warn with the error, and its metric names and dimensions in the message', async () => {
-    const metricsLogger = {
-      setNamespace: vi.fn(() => metricsLogger),
-      putMetric: vi.fn(() => metricsLogger),
-      flush: vi.fn().mockRejectedValue(new Error('agent unavailable'))
-    }
-    const getMetricsLogger = vi
-      .spyOn(Metrics.prototype, 'getMetricsLogger')
-      .mockReturnValue(metricsLogger)
-    onTestFinished(() => getMetricsLogger.mockRestore())
+    failEveryFlush()
 
     publishMetricsInBackground(
       { dependency: 'address-book', operation: 'list-addresses' },
@@ -82,5 +86,16 @@ describe('publish metrics', () => {
         }
       }
     ])
+  })
+
+  test('a document with no dimensions that cannot be written is logged without a trailing for', async () => {
+    failEveryFlush()
+
+    countEventInBackground('journey.started')
+
+    await vi.waitFor(() => expect(ecsLog.lines()).toHaveLength(1))
+    expect(ecsLog.lines()[0].message).toBe(
+      'Could not publish metrics journey.started'
+    )
   })
 })
