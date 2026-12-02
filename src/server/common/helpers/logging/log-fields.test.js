@@ -40,6 +40,12 @@ describe('#responseStatusFields', () => {
     })
   })
 
+  test('Should put a response time beside the status code', () => {
+    expect(responseStatusFields(200, 42)).toEqual({
+      http: { response: { status_code: 200, response_time: 42 } }
+    })
+  })
+
   test.each([[null], ['503']])(
     'Should write nothing for %o, which is not a status code',
     (status) => {

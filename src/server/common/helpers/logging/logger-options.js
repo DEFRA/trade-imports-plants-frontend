@@ -3,6 +3,7 @@ import { getTraceId } from '@defra/hapi-tracing'
 import { stdSerializers } from 'pino'
 
 import { config } from '../../../../config/config.js'
+import { responseStatusFields } from './log-fields.js'
 
 const logConfig = config.get('log')
 
@@ -33,13 +34,7 @@ const withErrorFields = ({ err: _err, ...ecsFields }, err) => {
 }
 
 const responseFieldsOf = (res, responseTime) =>
-  res === undefined
-    ? {}
-    : {
-        http: {
-          response: { status_code: res.statusCode, response_time: responseTime }
-        }
-      }
+  responseStatusFields(res?.statusCode, responseTime)
 
 const ecsOptions = () => {
   const options = ecsFormat({

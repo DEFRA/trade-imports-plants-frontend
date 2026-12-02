@@ -11,7 +11,14 @@ const nestedUnlessEmpty = (key, fields) => {
 export const journeyEventFields = ({ journeyId, reason } = {}) =>
   nestedUnlessEmpty('event', { reference: journeyId, reason })
 
-export const responseStatusFields = (statusCode) =>
+export const responseStatusFields = (statusCode, responseTime) =>
   Number.isInteger(statusCode)
-    ? { http: { response: { status_code: statusCode } } }
+    ? {
+        http: {
+          response: definedOnly({
+            status_code: statusCode,
+            response_time: responseTime
+          })
+        }
+      }
     : {}
