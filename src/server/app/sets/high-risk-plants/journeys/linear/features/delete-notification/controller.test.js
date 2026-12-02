@@ -1,6 +1,8 @@
 import { SET_BASE, SET_ID } from '../../../../set.js'
 import { describe, expect, it } from 'vitest'
 
+import { ECS_PLATFORM_FIELDS } from '../../../../../../../common/test-helpers/ecs-log-lines.js'
+
 import { pagePath } from '../../../../../../shared/paths.js'
 import { CYA_SLUG } from '../../../../../../shared/kit.js'
 import {
@@ -106,6 +108,19 @@ describe('delete notification routes', () => {
     }
     expectOneLogged(getRequest.logger, notDeletableLogged)
     expectOneLogged(postRequest.logger, notDeletableLogged)
+    for (const { logger } of [getRequest, postRequest]) {
+      expect(logger.entries).toEqual([
+        {
+          ...ECS_PLATFORM_FIELDS,
+          'log.level': 'info',
+          message: `${DELETE_REFUSED_MESSAGE} for status ${DELETED}`,
+          event: {
+            reference: journey.journeyId,
+            reason: DELETE_REFUSAL.notDeletable
+          }
+        }
+      ])
+    }
   })
 
   it('Should refuse to disclose or delete a journey the session does not hold, logging the refusal once from each handler', async () => {
@@ -130,6 +145,19 @@ describe('delete notification routes', () => {
     }
     expectOneLogged(getRequest.logger, notInSessionLogged)
     expectOneLogged(postRequest.logger, notInSessionLogged)
+    for (const { logger } of [getRequest, postRequest]) {
+      expect(logger.entries).toEqual([
+        {
+          ...ECS_PLATFORM_FIELDS,
+          'log.level': 'info',
+          message: DELETE_REFUSED_MESSAGE,
+          event: {
+            reference: journey.journeyId,
+            reason: DELETE_REFUSAL.notInSession
+          }
+        }
+      ])
+    }
   })
 
   it('Should re-render confirmation at 500 with the summary still shown after a backend failure', async () => {
