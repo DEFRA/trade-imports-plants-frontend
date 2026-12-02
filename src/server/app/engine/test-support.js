@@ -171,11 +171,21 @@ export const expectOneRefusalLogged = (logger, refusal) =>
   expectOneLogged(logger, refusalLogged(refusal))
 
 /** The save fallback as logged: the journey id as its event, at warn, with the ids
- * the page passed named in its message and no error. */
-export const saveFallbackLogged = ({ journeyId, ...ids }) => ({
+ * the page passed named in its message, and the error given as its `error`
+ * (none when the refusal was logged where it was raised). */
+export const saveFallbackLogged = ({ journeyId, err, ...ids }) => ({
   level: 'warn',
   message: messageNaming(SAVE_FALLBACK_LOG_MESSAGE, ids),
-  fields: journeyEventFields({ journeyId })
+  fields: {
+    ...journeyEventFields({ journeyId }),
+    ...(err ? { error: errorLogged(err) } : {})
+  }
+})
+
+const errorLogged = (err) => ({
+  type: err.name,
+  message: err.message,
+  stack_trace: expect.stringMatching(new RegExp(`^${err.name}: `))
 })
 
 export const expectOneSaveFallbackLogged = (logger, fallback) =>
