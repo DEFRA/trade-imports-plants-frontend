@@ -42,7 +42,7 @@ const copyPost = async (request, h) => {
       request.logger.info(
         journeyEventFields({
           journeyId: request.params.journeyId,
-          reason: 'stale-concurrency-token'
+          reason: kit.STALE_CONCURRENCY_REASON
         }),
         messageNaming('Copy refused as stale', {
           postedConcurrencyToken: request.payload?.concurrencyToken

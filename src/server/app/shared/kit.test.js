@@ -162,7 +162,9 @@ describe('#pageRoutes — a save refused as stale', () => {
     })
     expectOneLogged(request.logger, {
       level: 'info',
-      fields: { event: { reference: 'journey-1' } },
+      fields: {
+        event: { reference: 'journey-1', reason: 'stale-concurrency-token' }
+      },
       message:
         'Save refused: the notification changed since the page was shown for postedConcurrencyToken 3'
     })

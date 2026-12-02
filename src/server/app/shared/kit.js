@@ -147,6 +147,7 @@ export const errorSummary = (
 export const fieldError = (fieldErrors, field) =>
   fieldErrors?.[field] ? { text: fieldErrors[field] } : undefined
 
+export const STALE_CONCURRENCY_REASON = 'stale-concurrency-token'
 export const REFUSAL_LOG_MESSAGE = 'Answer refused, page shown again'
 export const SAVE_FALLBACK_LOG_MESSAGE =
   'Save failed on a recoverable backend error, fallback response sent'
@@ -337,7 +338,10 @@ const redirectOnStaleAction = (post) => async (request, h) => {
   } catch (error) {
     if (isStaleConcurrencyRefusal(error)) {
       request.logger.info(
-        journeyEventFields({ journeyId: request.params?.journeyId }),
+        journeyEventFields({
+          journeyId: request.params?.journeyId,
+          reason: STALE_CONCURRENCY_REASON
+        }),
         messageNaming(
           'Save refused: the notification changed since the page was shown',
           { postedConcurrencyToken: request.payload?.concurrencyToken }
