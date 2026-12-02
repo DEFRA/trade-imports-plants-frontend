@@ -138,7 +138,7 @@ describe('cancel amendment routes', () => {
     expect(postResponse).toEqual({ redirect: SET_BASE })
     expect(getRequest.state[knownJourneysCookie()]).toEqual([])
     expect(postRequest.state[knownJourneysCookie()]).toEqual([])
-    const notInSessionLine = {
+    const notInSessionLogged = {
       level: 'info',
       fields: {
         event: {
@@ -148,8 +148,8 @@ describe('cancel amendment routes', () => {
       },
       message: CANCEL_AMEND_REFUSED_MESSAGE
     }
-    expectOneLogged(getRequest.logger, notInSessionLine)
-    expectOneLogged(postRequest.logger, notInSessionLine)
+    expectOneLogged(getRequest.logger, notInSessionLogged)
+    expectOneLogged(postRequest.logger, notInSessionLogged)
     const after = await records.load({ journeyId })
     expect(after.status).toBe(AMEND)
     expect(projectAnswers(after.fulfilment).producerIdentificationNumber).toBe(

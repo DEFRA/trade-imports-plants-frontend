@@ -144,12 +144,12 @@ export const ecsLine = ({ level, message, fields = {} }) => ({
 })
 
 /** Asserts the logger holds exactly one line, the whole ECS line given. */
-export const expectOneLogged = (logger, line) =>
-  expect(logger.entries).toEqual([ecsLine(line)])
+export const expectOneLogged = (logger, logged) =>
+  expect(logger.entries).toEqual([ecsLine(logged)])
 
-/** The refusal line: the journey id and reason as its event, at info, with
+/** The refusal as logged: the journey id and reason as its event, at info, with
  * the other details and the error codes named in its message. */
-export const refusalLine = ({
+export const refusalLogged = ({
   journeyId,
   reason,
   errorCodes = [],
@@ -168,18 +168,18 @@ export const expectNoRefusalLogged = (logger) =>
   ).toEqual([])
 
 export const expectOneRefusalLogged = (logger, refusal) =>
-  expectOneLogged(logger, refusalLine(refusal))
+  expectOneLogged(logger, refusalLogged(refusal))
 
-/** The save fallback line: the journey id as its event, at warn, with the ids
+/** The save fallback as logged: the journey id as its event, at warn, with the ids
  * the page passed named in its message and no error. */
-export const saveFallbackLine = ({ journeyId, ...ids }) => ({
+export const saveFallbackLogged = ({ journeyId, ...ids }) => ({
   level: 'warn',
   message: messageNaming(SAVE_FALLBACK_LOG_MESSAGE, ids),
   fields: journeyEventFields({ journeyId })
 })
 
 export const expectOneSaveFallbackLogged = (logger, fallback) =>
-  expectOneLogged(logger, saveFallbackLine(fallback))
+  expectOneLogged(logger, saveFallbackLogged(fallback))
 
 /** The recoverable records error for a backend that answered 503 to
  * `operation`, marked as already logged by the records adapter. */

@@ -94,7 +94,7 @@ describe('delete notification routes', () => {
     expect(await post(postRequest, stubH())).toEqual({
       redirect: SET_BASE
     })
-    const notDeletableLine = {
+    const notDeletableLogged = {
       level: 'info',
       fields: {
         event: {
@@ -104,8 +104,8 @@ describe('delete notification routes', () => {
       },
       message: `${DELETE_REFUSED_MESSAGE} for status ${DELETED}`
     }
-    expectOneLogged(getRequest.logger, notDeletableLine)
-    expectOneLogged(postRequest.logger, notDeletableLine)
+    expectOneLogged(getRequest.logger, notDeletableLogged)
+    expectOneLogged(postRequest.logger, notDeletableLogged)
   })
 
   it('Should refuse to disclose or delete a journey the session does not hold, logging the refusal once from each handler', async () => {
@@ -118,7 +118,7 @@ describe('delete notification routes', () => {
     expect((await records.load({ journeyId: journey.journeyId })).status).toBe(
       DRAFT
     )
-    const notInSessionLine = {
+    const notInSessionLogged = {
       level: 'info',
       fields: {
         event: {
@@ -128,8 +128,8 @@ describe('delete notification routes', () => {
       },
       message: DELETE_REFUSED_MESSAGE
     }
-    expectOneLogged(getRequest.logger, notInSessionLine)
-    expectOneLogged(postRequest.logger, notInSessionLine)
+    expectOneLogged(getRequest.logger, notInSessionLogged)
+    expectOneLogged(postRequest.logger, notInSessionLogged)
   })
 
   it('Should re-render confirmation at 500 with the summary still shown after a backend failure', async () => {

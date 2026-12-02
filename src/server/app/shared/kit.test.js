@@ -9,7 +9,7 @@ import { AMEND, DRAFT } from '../engine/index.js'
 import {
   ecsLine,
   expectOneLogged,
-  saveFallbackLine,
+  saveFallbackLogged,
   expectOneRefusalLogged,
   expectOneSaveFallbackLogged,
   journeyRequest,
@@ -292,7 +292,7 @@ describe('#recoverableSave', () => {
           stack_trace: expect.stringMatching(/^BackendRequestError: /)
         })
       }),
-      ecsLine(saveFallbackLine({ journeyId: 'journey-1' }))
+      ecsLine(saveFallbackLogged({ journeyId: 'journey-1' }))
     ])
   })
 
