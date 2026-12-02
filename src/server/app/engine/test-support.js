@@ -195,7 +195,7 @@ export const expectOneSaveFallbackLogged = (logger, fallback) =>
   expectOneLogged(logger, saveFallbackLogged(fallback))
 
 /** The recoverable records error for a backend that answered 503 to
- * `operation`, marked as already logged by the records adapter. */
+ * `operation`, marked as already logged. */
 export const loggedBackendRefusal = (operation) =>
   markErrorLogged(
     new BackendRequestError(operation, {
