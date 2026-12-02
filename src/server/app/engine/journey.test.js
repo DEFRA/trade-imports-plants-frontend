@@ -311,15 +311,17 @@ describe('#copyJourney', () => {
     const sourceId = await submittedJourney()
     const h = recordingH()
 
-    const copied = await copyJourney(
-      journeyRequest(sourceId, { knownJourneyIds: [] }),
-      h,
-      sourceId,
-      'copy-key-123'
-    )
+    const request = journeyRequest(sourceId, { knownJourneyIds: [] })
+
+    const copied = await copyJourney(request, h, sourceId, 'copy-key-123')
 
     expect(copied).toBeUndefined()
     expect(h.cookies).toEqual({})
+    expectOneLogged(request.logger, {
+      level: 'info',
+      fields: { event: { reference: sourceId, reason: 'not-found' } },
+      message: 'Copy refused'
+    })
   })
 })
 
