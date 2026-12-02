@@ -62,6 +62,8 @@ export const registerTestSessionAuth = (server) => {
   server.auth.strategy('session', 'test-session')
 }
 
+const CONTINUE = Symbol('continue')
+
 const stubResponse = (payload) => ({
   payload,
   code: (statusCode) => ({ payload, statusCode })
@@ -129,6 +131,7 @@ export const stubH = (request, { writesStateToRequest = false } = {}) => {
     view: stubView(captured),
     redirect: stubRedirect,
     response: stubResponse,
+    continue: CONTINUE,
     captured
   }
 }

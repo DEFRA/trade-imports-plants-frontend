@@ -6,7 +6,7 @@ import { createServer } from '../../server.js'
 import { statusCodes } from '../constants/status-codes.js'
 import { mockOidcConfig } from '../test-helpers/mock-oidc-config.js'
 import { referenceDataUnavailable } from '../../app/services/reference-data-unavailable.js'
-import { loggedBackendRefusal } from '../../app/engine/test-support.js'
+import { loggedBackendRefusal, stubH } from '../../app/engine/test-support.js'
 import {
   ECS_PLATFORM_FIELDS,
   recordingLogger
@@ -95,6 +95,7 @@ describe('#errors', () => {
 describe('#catchAll', () => {
   const errorPage = 'shared/error'
   const REQUEST_FAILED_MESSAGE = 'Request failed'
+  const JOURNEY_ID = 'journey-1'
   const boomRequest = (response, params = {}) => ({
     response,
     params,
@@ -102,23 +103,12 @@ describe('#catchAll', () => {
   })
   const mockRequest = (statusCode, params) =>
     boomRequest(Boom.boomify(new Error('Page failed'), { statusCode }), params)
-  const requestFailedLine = (statusCode, fields = {}) => ({
+  const requestFailedLine = (statusCode, fields) => ({
     ...ECS_PLATFORM_FIELDS,
     'log.level': 'error',
     message: REQUEST_FAILED_MESSAGE,
     http: { response: { status_code: statusCode } },
     ...fields
-  })
-  const mockToolkitView = vi.fn()
-  const mockToolkitCode = vi.fn()
-  const mockToolkit = {
-    view: mockToolkitView.mockReturnThis(),
-    code: mockToolkitCode.mockReturnThis(),
-    continue: Symbol('continue')
-  }
-
-  beforeEach(() => {
-    vi.clearAllMocks()
   })
 
   const expectedContext = (pageTitle, heading) =>
@@ -129,82 +119,40 @@ describe('#catchAll', () => {
       recoverableError: false
     })
 
-  test('Should provide expected "Not Found" page', () => {
-    const request = mockRequest(statusCodes.notFound)
-    catchAll(request, mockToolkit)
+  test.each([
+    [statusCodes.notFound, 'Page not found'],
+    [statusCodes.forbidden, 'Forbidden'],
+    [statusCodes.unauthorized, 'You need to sign in to view this page'],
+    [statusCodes.badRequest, 'There is a problem with your request'],
+    [statusCodes.imATeapot, 'Something went wrong']
+  ])(
+    'Should render the %i page titled "%s" and log nothing',
+    (statusCode, pageTitle) => {
+      const request = mockRequest(statusCode)
+      const h = stubH(request)
 
-    expect(request.logger.entries).toEqual([])
-    expect(mockToolkitView).toHaveBeenCalledWith(
-      errorPage,
-      expectedContext('Page not found', statusCodes.notFound)
-    )
-    expect(mockToolkitCode).toHaveBeenCalledWith(statusCodes.notFound)
-  })
+      catchAll(request, h)
 
-  test('Should provide expected "Forbidden" page', () => {
-    const request = mockRequest(statusCodes.forbidden)
-    catchAll(request, mockToolkit)
-
-    expect(request.logger.entries).toEqual([])
-    expect(mockToolkitView).toHaveBeenCalledWith(
-      errorPage,
-      expectedContext('Forbidden', statusCodes.forbidden)
-    )
-    expect(mockToolkitCode).toHaveBeenCalledWith(statusCodes.forbidden)
-  })
-
-  test('Should provide expected "Unauthorized" page', () => {
-    const request = mockRequest(statusCodes.unauthorized)
-    catchAll(request, mockToolkit)
-
-    expect(request.logger.entries).toEqual([])
-    expect(mockToolkitView).toHaveBeenCalledWith(
-      errorPage,
-      expectedContext(
-        'You need to sign in to view this page',
-        statusCodes.unauthorized
-      )
-    )
-    expect(mockToolkitCode).toHaveBeenCalledWith(statusCodes.unauthorized)
-  })
-
-  test('Should provide expected "Bad Request" page', () => {
-    const request = mockRequest(statusCodes.badRequest)
-    catchAll(request, mockToolkit)
-
-    expect(request.logger.entries).toEqual([])
-    expect(mockToolkitView).toHaveBeenCalledWith(
-      errorPage,
-      expectedContext(
-        'There is a problem with your request',
-        statusCodes.badRequest
-      )
-    )
-    expect(mockToolkitCode).toHaveBeenCalledWith(statusCodes.badRequest)
-  })
-
-  test('Should provide expected default page', () => {
-    const request = mockRequest(statusCodes.imATeapot)
-    catchAll(request, mockToolkit)
-
-    expect(request.logger.entries).toEqual([])
-    expect(mockToolkitView).toHaveBeenCalledWith(
-      errorPage,
-      expectedContext('Something went wrong', statusCodes.imATeapot)
-    )
-    expect(mockToolkitCode).toHaveBeenCalledWith(statusCodes.imATeapot)
-  })
+      expect(request.logger.entries).toEqual([])
+      expect(h.captured.view).toMatchObject({
+        view: errorPage,
+        context: expectedContext(pageTitle, statusCode),
+        statusCode
+      })
+    }
+  )
 
   test('Should provide expected "Something went wrong" page and log the error with its status and journey id for internalServerError', () => {
     const request = mockRequest(statusCodes.internalServerError, {
-      journeyId: 'journey-1'
+      journeyId: JOURNEY_ID
     })
+    const h = stubH(request)
 
-    catchAll(request, mockToolkit)
+    catchAll(request, h)
 
     expect(request.logger.entries).toEqual([
       requestFailedLine(statusCodes.internalServerError, {
-        event: { reference: 'journey-1' },
+        event: { reference: JOURNEY_ID },
         error: {
           type: 'Error',
           message: 'Page failed',
@@ -212,26 +160,27 @@ describe('#catchAll', () => {
         }
       })
     ])
-    expect(mockToolkitView).toHaveBeenCalledWith(
-      errorPage,
-      expectedContext('Something went wrong', statusCodes.internalServerError)
-    )
-    expect(mockToolkitCode).toHaveBeenCalledWith(
-      statusCodes.internalServerError
-    )
+    expect(h.captured.view).toMatchObject({
+      view: errorPage,
+      context: expectedContext(
+        'Something went wrong',
+        statusCodes.internalServerError
+      ),
+      statusCode: statusCodes.internalServerError
+    })
   })
 
   test('Should log a refusal already logged where it was raised with the page status and journey id and no error', () => {
     const request = boomRequest(
       Boom.boomify(loggedBackendRefusal('submit-notification')),
-      { journeyId: 'journey-1' }
+      { journeyId: JOURNEY_ID }
     )
 
-    catchAll(request, mockToolkit)
+    catchAll(request, stubH(request))
 
     expect(request.logger.entries).toEqual([
       requestFailedLine(statusCodes.internalServerError, {
-        event: { reference: 'journey-1' }
+        event: { reference: JOURNEY_ID }
       })
     ])
   })
@@ -240,7 +189,7 @@ describe('#catchAll', () => {
     const cause = new Error('connect ECONNREFUSED')
     const request = boomRequest(referenceDataUnavailable('countries', cause))
 
-    catchAll(request, mockToolkit)
+    catchAll(request, stubH(request))
 
     expect(request.logger.entries).toEqual([
       requestFailedLine(statusCodes.serviceUnavailable, {
@@ -257,13 +206,15 @@ describe('#catchAll', () => {
   })
 
   test('Should leave non-Boom responses untouched', () => {
-    const result = catchAll(
-      { response: { statusCode: 302 }, logger: recordingLogger() },
-      mockToolkit
-    )
+    const request = {
+      response: { statusCode: 302 },
+      logger: recordingLogger()
+    }
+    const h = stubH(request)
 
-    expect(result).toBe(mockToolkit.continue)
-    expect(mockToolkitView).not.toHaveBeenCalled()
-    expect(mockToolkitCode).not.toHaveBeenCalled()
+    const result = catchAll(request, h)
+
+    expect(result).toBe(h.continue)
+    expect(h.captured.view).toBeUndefined()
   })
 })
