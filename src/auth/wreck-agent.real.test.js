@@ -32,13 +32,13 @@ const portNobodyListensOn = async () => {
   return port
 }
 
-const loggerCalling = (onLine) => recordingLogger({ onLine })
-
 describe('createRetryingKeepAliveAgent over a real connection', () => {
   test('connects on the second attempt after the first is refused, and logs the retry with the port', async () => {
     const port = await portNobodyListensOn()
     const server = answeringWithUrl()
-    const logger = loggerCalling(() => server.listen(port, '127.0.0.1'))
+    const logger = recordingLogger({
+      onLine: () => server.listen(port, '127.0.0.1')
+    })
     const agent = createRetryingKeepAliveAgent(logger)
 
     try {
@@ -74,7 +74,7 @@ describe('createRetryingKeepAliveAgent over a real connection', () => {
     const port = await portNobodyListensOn()
     const warnings = []
     const agent = createRetryingKeepAliveAgent(
-      loggerCalling((line) => warnings.push(line.message))
+      recordingLogger({ onLine: (line) => warnings.push(line.message) })
     )
 
     try {
@@ -98,7 +98,9 @@ describe('createRetryingKeepAliveAgent over a real connection', () => {
       connections += 1
     })
     const port = await listen(server)
-    const agent = createRetryingKeepAliveAgent(loggerCalling(() => {}))
+    const agent = createRetryingKeepAliveAgent(
+      recordingLogger({ onLine: () => {} })
+    )
 
     try {
       await Wreck.post(`http://127.0.0.1:${port}/token`, {
@@ -130,7 +132,7 @@ describe('useRetryingKeepAliveAgentForWreck', () => {
       connections += 1
     })
     const port = await listen(server)
-    useRetryingKeepAliveAgentForWreck(loggerCalling(() => {}))
+    useRetryingKeepAliveAgentForWreck(recordingLogger({ onLine: () => {} }))
 
     try {
       await Wreck.get(`http://127.0.0.1:${port}/openid-configuration`)
