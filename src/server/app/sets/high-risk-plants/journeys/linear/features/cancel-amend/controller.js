@@ -47,9 +47,9 @@ const render = (h, journey, { recoverableError = false } = {}) =>
     goBackHref: reviewHref(journey.journeyId)
   })
 
-const refuseCancelAmend = (request, h, { journeyId, refusal, ...details }) => {
+const refuseCancelAmend = (request, h, { journeyId, reason, ...details }) => {
   request.logger.info(
-    journeyEventFields({ journeyId, reason: refusal }),
+    journeyEventFields({ journeyId, reason }),
     messageNaming('Cancel amend refused', details)
   )
   return h.redirect(dashboardPath())
@@ -59,7 +59,7 @@ const get = async (request, h) => {
   if (!(await journeyBelongsToSession(request))) {
     return refuseCancelAmend(request, h, {
       journeyId: request.params.journeyId,
-      refusal: CANCEL_AMEND_REFUSAL.notInSession
+      reason: CANCEL_AMEND_REFUSAL.notInSession
     })
   }
   const { journey } = await state.get(request, h)
@@ -68,7 +68,7 @@ const get = async (request, h) => {
     : refuseCancelAmend(request, h, {
         journeyId: journey.journeyId,
         status: journey.status,
-        refusal: CANCEL_AMEND_REFUSAL.notInAmend
+        reason: CANCEL_AMEND_REFUSAL.notInAmend
       })
 }
 
@@ -76,7 +76,7 @@ const post = async (request, h) => {
   if (!(await journeyBelongsToSession(request))) {
     return refuseCancelAmend(request, h, {
       journeyId: request.params.journeyId,
-      refusal: CANCEL_AMEND_REFUSAL.notInSession
+      reason: CANCEL_AMEND_REFUSAL.notInSession
     })
   }
   const { journey } = await state.get(request, h)
@@ -84,7 +84,7 @@ const post = async (request, h) => {
     return refuseCancelAmend(request, h, {
       journeyId: journey.journeyId,
       status: journey.status,
-      refusal: CANCEL_AMEND_REFUSAL.notInAmend
+      reason: CANCEL_AMEND_REFUSAL.notInAmend
     })
   }
 

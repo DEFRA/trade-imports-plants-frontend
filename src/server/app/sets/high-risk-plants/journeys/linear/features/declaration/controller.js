@@ -56,9 +56,9 @@ export const DECLARATION_REFUSAL = Object.freeze({
   submission: 'submission-rejected'
 })
 
-const refuseDeclaration = (request, h, journey, refusal) => {
+const refuseDeclaration = (request, h, journey, reason) => {
   request.logger.info(
-    journeyEventFields({ journeyId: journey.journeyId, reason: refusal }),
+    journeyEventFields({ journeyId: journey.journeyId, reason }),
     messageNaming('Declaration refused', {
       concurrencyToken: journey.concurrencyToken
     })
