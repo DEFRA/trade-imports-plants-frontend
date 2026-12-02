@@ -15,6 +15,7 @@ import { records as recordsStub } from '../../../../../services/persistence/reco
 import { session as sessionStub } from '../../../../../services/persistence/session/stub.js'
 import {
   ecsLine,
+  expectOneLogged,
   journeyRequest,
   stubH
 } from '../../../../../engine/test-support.js'
@@ -29,6 +30,8 @@ import {
   guardedJourneyPath,
   hasCommittedNotificationAnswers
 } from './entry-guard.js'
+import { createLogger } from '../../../../../../common/helpers/logging/logger.js'
+import { recordEcsLogLines } from '../../../../../../common/test-helpers/ecs-log-lines.js'
 import { recordEmfDocuments } from '../../../../../../common/test-helpers/emf-documents.js'
 
 const ENTRY_SLUG = commodityTypePage.slug
@@ -100,6 +103,7 @@ describe('#hasCommittedNotificationAnswers', () => {
 })
 
 describe('#entryGuardTarget', () => {
+  const ecsLog = recordEcsLogLines()
   beforeAll(() => {
     configureRecords(SET_ID, recordsStub)
     configureSession(SET_ID, sessionStub, SESSION_COOKIE_NAMES)
@@ -170,13 +174,29 @@ describe('#entryGuardTarget', () => {
     }
   )
 
-  it('Should log the redirect once with the journey and the requested path', async () => {
+  it('Should log the redirect once with the journey id as event.reference', async () => {
     const journeyId = await freshJourney()
     const request = journeyRequest(journeyId, { path: hubPath(journeyId) })
 
     await entryGuardTarget(request, stubH(request))
 
-    expect(request.logger.entries).toEqual([
+    expectOneLogged(request.logger, {
+      level: 'info',
+      fields: { event: { reference: journeyId } },
+      message: 'No answer entered, sent to the first page'
+    })
+  })
+
+  it('Should write the redirect as one whole ECS line', async () => {
+    const journeyId = await freshJourney()
+    const request = journeyRequest(journeyId, {
+      path: hubPath(journeyId),
+      logger: createLogger()
+    })
+
+    await entryGuardTarget(request, stubH(request))
+
+    expect(ecsLog.linesAtLevel('info')).toEqual([
       ecsLine({
         level: 'info',
         fields: { event: { reference: journeyId } },
