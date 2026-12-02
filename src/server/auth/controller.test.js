@@ -65,10 +65,26 @@ const expectSessionCookieCleared = (headers) => {
   expect(cookies.join('\n')).toContain('sid=')
 }
 
-describe('#authController', () => {
-  const originalMode = config.get('stubMode')
-  let server
+const originalMode = config.get('stubMode')
+let server
 
+beforeAll(async () => {
+  config.set('stubMode', false)
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => ({ ok: true, json: async () => [] }))
+  )
+  server = await createServer()
+  await server.initialize()
+})
+
+afterAll(async () => {
+  await server.stop({ timeout: 0 })
+  vi.unstubAllGlobals()
+  config.set('stubMode', originalMode)
+})
+
+describe('#authController', () => {
   const signInOidc = (profileOverrides) =>
     server.inject({
       method: 'GET',
@@ -82,22 +98,6 @@ describe('#authController', () => {
       url: `${SIGN_IN_OIDC_URL}?code=unused&state=unmatched&refresh=1`,
       ...options
     })
-
-  beforeAll(async () => {
-    config.set('stubMode', false)
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => ({ ok: true, json: async () => [] }))
-    )
-    server = await createServer()
-    await server.initialize()
-  })
-
-  afterAll(async () => {
-    await server.stop({ timeout: 0 })
-    vi.unstubAllGlobals()
-    config.set('stubMode', originalMode)
-  })
 
   test('GET /auth/sign-in redirects to home', async () => {
     const { statusCode, headers } = await server.inject({
@@ -292,5 +292,48 @@ describe('#authController', () => {
         failure: 1
       })
     })
+  })
+})
+
+describe('#authController organisation', () => {
+  const ecsLog = recordEcsLogLines()
+  const ORGANISATION_URL = '/auth/organisation'
+
+  const sessionCookieRedirectingTo = async (redirect) => {
+    const { headers } = await server.inject({
+      method: 'GET',
+      url: `${ORGANISATION_URL}?redirect=${encodeURIComponent(redirect)}`
+    })
+    return []
+      .concat(headers['set-cookie'] ?? [])
+      .map((cookie) => cookie.split(';')[0])
+      .join('; ')
+  }
+
+  test('Should log at warn where the user was going, named in the message, and send them there', async () => {
+    const cookie = await sessionCookieRedirectingTo('/dashboard')
+
+    const { statusCode, headers } = await server.inject({
+      method: 'GET',
+      url: ORGANISATION_URL,
+      auth: defraIdAuth(),
+      headers: { cookie }
+    })
+
+    expect(statusCode).toBe(HTTP_STATUS_FOUND)
+    expect(headers.location).toBe('/dashboard')
+    expect(
+      ecsLog.linesWithMessage(
+        'Organisation route hit after Defra ID strategy finished for redirect /dashboard'
+      )
+    ).toEqual([
+      {
+        ...ECS_PLATFORM_FIELDS,
+        'log.level': 'warn',
+        message:
+          'Organisation route hit after Defra ID strategy finished for redirect /dashboard',
+        url: { path: ORGANISATION_URL }
+      }
+    ])
   })
 })
