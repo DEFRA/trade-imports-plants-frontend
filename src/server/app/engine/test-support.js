@@ -62,8 +62,6 @@ export const registerTestSessionAuth = (server) => {
   server.auth.strategy('session', 'test-session')
 }
 
-const CONTINUE = Symbol('continue')
-
 const stubResponse = (payload) => ({
   payload,
   code: (statusCode) => ({ payload, statusCode })
@@ -131,7 +129,7 @@ export const stubH = (request, { writesStateToRequest = false } = {}) => {
     view: stubView(captured),
     redirect: stubRedirect,
     response: stubResponse,
-    continue: CONTINUE,
+    continue: Symbol('continue'),
     captured
   }
 }
@@ -174,8 +172,7 @@ export const expectOneRefusalLogged = (logger, refusal) =>
   expectOneLogged(logger, refusalLogged(refusal))
 
 /** The save fallback as logged: the journey id as its event, at warn, with the ids
- * the page passed named in its message, and the error given as its `error`
- * (none when the refusal was logged where it was raised). */
+ * the page passed named in its message, and err, when given, as its `error`. */
 export const saveFallbackLogged = ({ journeyId, err, ...ids }) => ({
   level: 'warn',
   message: messageNaming(SAVE_FALLBACK_LOG_MESSAGE, ids),

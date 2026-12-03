@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { requestLogger } from './request-logger.js'
 import {
   ECS_PLATFORM_FIELDS,
+  ecsRequestFields,
   recordEcsLogLines
 } from '../../test-helpers/ecs-log-lines.js'
 
@@ -52,6 +53,14 @@ describe('#requestLogger lines', () => {
         }
       },
       {
+        method: 'POST',
+        path: '/notifications/{journeyId}',
+        handler: (request) => {
+          request.logger.info(PAGE_SHOWN)
+          return 'ok'
+        }
+      },
+      {
         method: 'GET',
         path: BROKEN_PATH,
         handler: () => {
@@ -62,7 +71,7 @@ describe('#requestLogger lines', () => {
   })
 
   afterAll(() => server.stop({ timeout: 0 }))
-  test('Should write a page line with only the request path from the request', async () => {
+  test('Should write a page line with only the request path, method and id from the request', async () => {
     await server.inject(PAGE_PATH)
 
     expect(ecsLog.linesWithMessage(PAGE_SHOWN)).toEqual([
@@ -70,7 +79,22 @@ describe('#requestLogger lines', () => {
         ...ECS_PLATFORM_FIELDS,
         'log.level': INFO,
         message: PAGE_SHOWN,
-        url: { path: PAGE_PATH }
+        url: { path: PAGE_PATH },
+        ...ecsRequestFields()
+      }
+    ])
+  })
+
+  test('Should write the request method in capitals, so a POST is told from a GET to the same page', async () => {
+    await server.inject({ method: 'POST', url: PAGE_PATH })
+
+    expect(ecsLog.linesWithMessage(PAGE_SHOWN)).toEqual([
+      {
+        ...ECS_PLATFORM_FIELDS,
+        'log.level': INFO,
+        message: PAGE_SHOWN,
+        url: { path: PAGE_PATH },
+        ...ecsRequestFields('POST')
       }
     ])
   })
@@ -85,6 +109,7 @@ describe('#requestLogger lines', () => {
         /^\[response\] get \/notifications\/journey-1 200 \(\d+ms\)$/
       ),
       url: { path: PAGE_PATH },
+      ...ecsRequestFields(),
       http: {
         response: { status_code: 200, response_time: expect.any(Number) }
       }
@@ -109,6 +134,7 @@ describe('#requestLogger lines', () => {
         'log.level': 'error',
         message: PAGE_FAILED,
         url: { path: BROKEN_PATH },
+        ...ecsRequestFields(),
         error: {
           type: 'Error',
           message: PAGE_FAILED,

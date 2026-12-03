@@ -8,6 +8,7 @@ import { defraIdTokenExchangeCall } from '../common/test-helpers/defra-id-networ
 import { recordEmfDocuments } from '../common/test-helpers/emf-documents.js'
 import {
   ECS_PLATFORM_FIELDS,
+  ecsRequestFields,
   recordEcsLogLines
 } from '../common/test-helpers/ecs-log-lines.js'
 import { verifyToken } from '../../auth/verify-token.js'
@@ -232,6 +233,7 @@ describe('#authController', () => {
           ...ECS_PLATFORM_FIELDS,
           'log.level': 'error',
           message: 'Sign-in rejected: missing organisationId in Defra ID token',
+          ...ecsRequestFields(),
           url: { path: SIGN_IN_OIDC_URL }
         }
       ])
@@ -245,6 +247,7 @@ describe('#authController', () => {
           ...ECS_PLATFORM_FIELDS,
           'log.level': 'error',
           message: 'Bell auth failed for /auth/sign-in-oidc',
+          ...ecsRequestFields(),
           url: { path: SIGN_IN_OIDC_URL },
           error: {
             type: 'Error',
@@ -332,6 +335,7 @@ describe('#authController organisation', () => {
         'log.level': 'warn',
         message:
           'Organisation route hit after Defra ID strategy finished for redirect /dashboard',
+        ...ecsRequestFields(),
         url: { path: ORGANISATION_URL }
       }
     ])

@@ -18,6 +18,17 @@ export const ECS_PLATFORM_FIELDS = {
   'service.name': expect.any(String)
 }
 
+/**
+ * The request method and id that every line written through `request.logger`
+ * carries beside `url.path`. Spread it into an expected line.
+ *
+ * @param {string} [method] - the request's method, in capitals
+ */
+export const ecsRequestFields = (method = 'GET') => ({
+  'http.request.method': method,
+  'http.request.id': expect.stringMatching(/^\d+:/)
+})
+
 const CDP_LOG_FIELD_TYPES = {
   '@timestamp': 'string',
   'ecs.version': 'string',

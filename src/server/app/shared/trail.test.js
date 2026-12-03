@@ -289,7 +289,7 @@ describe('#readReturnMarker — the page a request says it came from', () => {
     readReturnMarker(request, allowedSlugs)
 
     expect(request.logger.entries.map(({ message }) => message)).toEqual([
-      expect.stringMatching(new RegExp(`^${UNRECOGNISED_TRAIL_MESSAGE} for `)),
+      `${UNRECOGNISED_TRAIL_MESSAGE} for trail ${UNKNOWN_PLACE}`,
       `${REFUSED_MARKER_MESSAGE} for received ${REFUSED_RETURN}`
     ])
   })

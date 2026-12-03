@@ -15,7 +15,6 @@ import { records as recordsStub } from '../../../../../services/persistence/reco
 import { session as sessionStub } from '../../../../../services/persistence/session/stub.js'
 import {
   ecsLine,
-  expectOneLogged,
   journeyRequest,
   stubH
 } from '../../../../../engine/test-support.js'
@@ -174,20 +173,7 @@ describe('#entryGuardTarget', () => {
     }
   )
 
-  it('Should log the redirect once with the journey id as event.reference', async () => {
-    const journeyId = await freshJourney()
-    const request = journeyRequest(journeyId, { path: hubPath(journeyId) })
-
-    await entryGuardTarget(request, stubH(request))
-
-    expectOneLogged(request.logger, {
-      level: 'info',
-      fields: { event: { reference: journeyId } },
-      message: 'No answer entered, sent to the first page'
-    })
-  })
-
-  it('Should write the redirect as one whole ECS line', async () => {
+  it('Should write the redirect as one whole ECS line with the journey id as event.reference', async () => {
     const journeyId = await freshJourney()
     const request = journeyRequest(journeyId, {
       path: hubPath(journeyId),

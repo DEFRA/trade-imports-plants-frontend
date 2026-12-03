@@ -160,6 +160,9 @@ export const SAVE_FALLBACK_LOG_MESSAGE =
  * @param {object} [options] - other keys (ids, the values decided about) are
  * named in the message.
  * @param {string} [options.reason] - the named reason, logged as `event.reason`.
+ * @param {string} [options.journeyId] - the journey the refusal is about; the
+ * route's journey when not given.
+ * @param {string} [options.message] - the fixed text the line starts with.
  * @param {object} [options.fieldErrors] - map of field key to the message the
  * page shows (may be empty). Only for a refusal that is not the user's own
  * input (a state refusal, a tampered post, another service refusing), never
@@ -167,11 +170,17 @@ export const SAVE_FALLBACK_LOG_MESSAGE =
  */
 export const logRefusal = (
   request,
-  { fieldErrors = {}, reason, ...details } = {}
+  {
+    fieldErrors = {},
+    reason,
+    journeyId = request.params.journeyId,
+    message = REFUSAL_LOG_MESSAGE,
+    ...details
+  } = {}
 ) =>
   request.logger.info(
-    journeyEventFields({ journeyId: request.params.journeyId, reason }),
-    messageNaming(REFUSAL_LOG_MESSAGE, {
+    journeyEventFields({ journeyId, reason }),
+    messageNaming(message, {
       ...details,
       errorCodes: Object.keys(fieldErrors)
     })

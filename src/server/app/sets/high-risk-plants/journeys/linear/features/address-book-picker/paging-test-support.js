@@ -105,7 +105,7 @@ export const describePaging = ({
  * @param {string} picker.pickerName - the page's name, for the describe
  * @param {Function} picker.get - the page's GET handler
  * @param {Function} picker.seed - gives the journey state the page opens on
- * @param {string} picker.fieldName - the answer name the page collects, which the log line names
+ * @param {string} picker.fieldName - the answer name the page collects
  * @param {number} picker.wholeCount - how many stub records this picker offers: those carrying its role, together with those carrying none
  */
 export const describePageServedWhenNotAsAsked = ({

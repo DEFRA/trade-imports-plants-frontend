@@ -22,6 +22,12 @@ describe('#messageNaming', () => {
     )
   })
 
+  test('Should write each item of a list on its own, so a list of objects is JSON', () => {
+    expect(messageNaming(REFUSED, { errors: [{ code: 'origin' }] })).toBe(
+      `${REFUSED} for errors {"code":"origin"}`
+    )
+  })
+
   test('Should leave out a value that is null, missing, empty text or an empty list', () => {
     expect(
       messageNaming(REFUSED, {

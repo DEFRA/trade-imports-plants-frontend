@@ -98,9 +98,7 @@ describe('createRetryingKeepAliveAgent over a real connection', () => {
       connections += 1
     })
     const port = await listen(server)
-    const agent = createRetryingKeepAliveAgent(
-      recordingLogger({ onLine: () => {} })
-    )
+    const agent = createRetryingKeepAliveAgent(recordingLogger())
 
     try {
       await Wreck.post(`http://127.0.0.1:${port}/token`, {
@@ -132,7 +130,7 @@ describe('useRetryingKeepAliveAgentForWreck', () => {
       connections += 1
     })
     const port = await listen(server)
-    useRetryingKeepAliveAgentForWreck(recordingLogger({ onLine: () => {} }))
+    useRetryingKeepAliveAgentForWreck(recordingLogger())
 
     try {
       await Wreck.get(`http://127.0.0.1:${port}/openid-configuration`)
