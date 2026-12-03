@@ -34,10 +34,7 @@ export const authController = {
 
       if (!profile.organisationId) {
         request.logger?.error(
-          messageNaming(
-            'Sign-in rejected: missing organisationId in Defra ID token',
-            { crn: profile.crn }
-          )
+          'Sign-in rejected: missing organisationId in Defra ID token'
         )
         return h.view(
           UNAUTHORISED_VIEW,
