@@ -50,6 +50,7 @@ const { scalarField } = obligationSet()
 
 fetchMock.enableMocks()
 
+const JOURNEY_ACTION_REFUSED = 'Journey action refused'
 const jsonOf = (request) => request.clone().json()
 
 const submittedJourney = async () => {
@@ -195,8 +196,11 @@ describe('#amendableJourney', () => {
     expect((await store.get(journeyId)).status).toBe(status)
     expectOneLogged(request.logger, {
       level: 'info',
-      fields: { event: { reference: journeyId, reason: 'not-editable' } },
-      message: `Amend refused for status ${status}`
+      fields: {
+        event: { reference: journeyId, reason: 'not-editable' },
+        tenant: { message: `action Amend, status ${status}` }
+      },
+      message: JOURNEY_ACTION_REFUSED
     })
   }
 
@@ -249,8 +253,11 @@ describe('#amendableJourney against the backend', () => {
     ])
     expectOneLogged(request.logger, {
       level: 'info',
-      fields: { event: { reference: backendJourneyId, reason: 'not-found' } },
-      message: 'Amend refused'
+      fields: {
+        event: { reference: backendJourneyId, reason: 'not-found' },
+        tenant: { message: 'action Amend' }
+      },
+      message: JOURNEY_ACTION_REFUSED
     })
   })
 })
@@ -319,8 +326,11 @@ describe('#copyJourney', () => {
     expect(h.cookies).toEqual({})
     expectOneLogged(request.logger, {
       level: 'info',
-      fields: { event: { reference: sourceId, reason: 'not-found' } },
-      message: 'Copy refused'
+      fields: {
+        event: { reference: sourceId, reason: 'not-found' },
+        tenant: { message: 'action Copy' }
+      },
+      message: JOURNEY_ACTION_REFUSED
     })
   })
 })

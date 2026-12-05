@@ -42,8 +42,11 @@ describe('#resolveSelectionOnSave', () => {
     expect(selection).toEqual({ outcome: SELECTION.nothingChosen })
     expectOneLogged(request.logger, {
       level: 'info',
-      fields: { event: { reference: JOURNEY_ID } },
-      message: `Address picker saved with no address chosen, nothing committed for fieldName ${FIELD_NAME}`
+      fields: {
+        event: { reference: JOURNEY_ID },
+        tenant: { message: `fieldName ${FIELD_NAME}` }
+      },
+      message: 'Address picker saved with no address chosen, nothing committed'
     })
   })
 

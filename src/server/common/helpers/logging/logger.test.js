@@ -1,4 +1,5 @@
-import { createLogger } from './logger.js'
+import { createLogger, createLoggerWriting } from './logger.js'
+import { recordRequestLogFields } from './request-log-fields.js'
 import {
   ECS_PLATFORM_FIELDS,
   recordEcsLogLines
@@ -22,18 +23,62 @@ describe('createLogger', () => {
     ])
   })
 
-  test('Should write an err as the ECS error with its type, message, own code and stack trace', () => {
-    const err = Object.assign(new Error('connection refused'), {
-      code: 'ECONNREFUSED'
+  test('Should write a line built by createLoggerWriting in the same ECS shape as the module logger', () => {
+    const written = []
+    createLoggerWriting((text) => written.push(JSON.parse(text)), {
+      enabled: true,
+      level: 'debug'
+    }).debug({ server: { address: 'cache:6380' } }, 'Cache up')
+
+    expect(written).toEqual([
+      {
+        ...ECS_PLATFORM_FIELDS,
+        'log.level': 'debug',
+        message: 'Cache up',
+        server: { address: 'cache:6380' }
+      }
+    ])
+  })
+
+  test('Should nest the request fields recorded for a child logger with the http fields the line carries', () => {
+    const written = []
+    const requestLogger = createLoggerWriting(
+      (text) => written.push(JSON.parse(text)),
+      { enabled: true, level: 'debug' }
+    ).child({})
+    recordRequestLogFields(requestLogger, {
+      http: { request: { method: 'GET' } },
+      url: { path: '/page' }
     })
 
-    createLogger().warn({ err }, 'Backend unreachable')
+    requestLogger.info(
+      { http: { response: { status_code: 200 } } },
+      'Page shown'
+    )
+
+    expect(written).toEqual([
+      {
+        ...ECS_PLATFORM_FIELDS,
+        'log.level': 'info',
+        message: 'Page shown',
+        http: { request: { method: 'GET' }, response: { status_code: 200 } },
+        url: { path: '/page' }
+      }
+    ])
+  })
+
+  test('Should write an err as the ECS error with its type, message, own code and stack trace', () => {
+    const err = Object.assign(new Error('token stale'), {
+      code: 'STALE_CONCURRENCY_TOKEN'
+    })
+
+    createLogger().warn({ err }, 'Save refused')
 
     expect(ecsLog.lines()[0].error).toEqual({
       type: 'Error',
-      message: 'connection refused',
-      code: 'ECONNREFUSED',
-      stack_trace: expect.stringMatching(/^Error: connection refused\n/)
+      message: 'token stale',
+      code: 'STALE_CONCURRENCY_TOKEN',
+      stack_trace: expect.stringMatching(/^Error: token stale\n/)
     })
   })
 

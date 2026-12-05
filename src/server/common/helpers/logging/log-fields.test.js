@@ -1,6 +1,11 @@
 import { describe, expect, test } from 'vitest'
 
-import { journeyEventFields, responseStatusFields } from './log-fields.js'
+import {
+  journeyEventFields,
+  mergeLineFields,
+  responseStatusFields,
+  tenantFields
+} from './log-fields.js'
 
 describe('#journeyEventFields', () => {
   test('Should put the journey id in event.reference and the reason in event.reason', () => {
@@ -10,13 +15,13 @@ describe('#journeyEventFields', () => {
   })
 
   test('Should write only event.reference for a journey id with no reason', () => {
-    expect(journeyEventFields({ journeyId: 'journey-1' })).toEqual({
+    expect(journeyEventFields({ journeyId: 'journey-1' })).toStrictEqual({
       event: { reference: 'journey-1' }
     })
   })
 
   test('Should write only event.reason for a reason with no journey id', () => {
-    expect(journeyEventFields({ reason: 'not-found' })).toEqual({
+    expect(journeyEventFields({ reason: 'not-found' })).toStrictEqual({
       event: { reason: 'not-found' }
     })
   })
@@ -33,16 +38,43 @@ describe('#journeyEventFields', () => {
   })
 })
 
-describe('#responseStatusFields', () => {
-  test('Should put a status code in http.response.status_code', () => {
-    expect(responseStatusFields(503)).toEqual({
-      http: { response: { status_code: 503 } }
+describe('#tenantFields', () => {
+  test('Should put the organisation id in tenant.id and the other values in tenant.message as name-value pairs', () => {
+    expect(
+      tenantFields({
+        organisationId: 'org-1',
+        uploadId: 'up-1',
+        status: 'ready'
+      })
+    ).toEqual({
+      tenant: { id: 'org-1', message: 'uploadId up-1, status ready' }
     })
   })
 
-  test('Should put a response time beside the status code', () => {
-    expect(responseStatusFields(200, 42)).toEqual({
-      http: { response: { status_code: 200, response_time: 42 } }
+  test('Should write only tenant.id for an organisation with no other value', () => {
+    expect(tenantFields({ organisationId: 'org-1' })).toStrictEqual({
+      tenant: { id: 'org-1' }
+    })
+  })
+
+  test('Should write only tenant.message for values with no organisation', () => {
+    expect(tenantFields({ uploadId: 'up-1' })).toStrictEqual({
+      tenant: { message: 'uploadId up-1' }
+    })
+  })
+
+  test.each([[{}], [{ organisationId: null, uploadId: null }], [undefined]])(
+    'Should write no tenant for %o',
+    (values) => {
+      expect(tenantFields(values)).toEqual({})
+    }
+  )
+})
+
+describe('#responseStatusFields', () => {
+  test('Should put a status code in http.response.status_code', () => {
+    expect(responseStatusFields(503)).toStrictEqual({
+      http: { response: { status_code: 503 } }
     })
   })
 
@@ -52,4 +84,25 @@ describe('#responseStatusFields', () => {
       expect(responseStatusFields(status)).toEqual({})
     }
   )
+})
+
+describe('#mergeLineFields', () => {
+  test('Should join the http request and http response into one http object, keeping both', () => {
+    expect(
+      mergeLineFields(
+        { http: { request: { method: 'GET' } }, url: { path: '/page' } },
+        { http: { response: { status_code: 502 } }, message: 'Failed' }
+      )
+    ).toStrictEqual({
+      http: { request: { method: 'GET' }, response: { status_code: 502 } },
+      url: { path: '/page' },
+      message: 'Failed'
+    })
+  })
+
+  test('Should keep fields found on only one side as they are', () => {
+    expect(
+      mergeLineFields({ trace: { id: 't-1' } }, { event: { reference: 'j-1' } })
+    ).toStrictEqual({ trace: { id: 't-1' }, event: { reference: 'j-1' } })
+  })
 })

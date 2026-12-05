@@ -4,7 +4,10 @@ import { statusCodes } from '../../../../../../common/constants/status-codes.js'
 import { backendFetch } from '../../../../../../common/helpers/backend-client/backend-fetch.js'
 import { markErrorLogged } from '../../../../../../common/helpers/logging/logged-error.js'
 import { BackendRequestError } from '../../errors.js'
-import { journeyEventFields } from '../../../../../../common/helpers/logging/log-fields.js'
+import {
+  journeyEventFields,
+  responseStatusFields
+} from '../../../../../../common/helpers/logging/log-fields.js'
 import { logger } from '../logger.js'
 
 export const BACKEND_REFUSAL_LOG_MESSAGE = 'Backend refused request'
@@ -20,7 +23,7 @@ const logUnreadRefusalCode = (err, response, journeyId) =>
   logger.warn(
     {
       err,
-      http: { response: { status_code: response.status } },
+      ...responseStatusFields(response.status),
       ...journeyEventFields({ journeyId })
     },
     'Backend refusal code could not be read'

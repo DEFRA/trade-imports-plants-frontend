@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 
 import { config } from '../../config.js'
 import { createLogger } from '../../../server/common/helpers/logging/logger.js'
+import { tenantFields } from '../../../server/common/helpers/logging/log-fields.js'
 import {
   dashboardPath,
   inDashboardSection
@@ -53,8 +54,11 @@ async function context(request) {
       webpackManifest = JSON.parse(readFileSync(manifestPath, 'utf-8'))
     } catch (err) {
       logger.error(
-        { err, manifestPath },
-        `Webpack ${path.basename(manifestPath)} not found`
+        {
+          err,
+          ...tenantFields({ manifestName: path.basename(manifestPath) })
+        },
+        'Webpack manifest not found'
       )
     }
   }

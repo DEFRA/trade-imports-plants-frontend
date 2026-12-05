@@ -185,7 +185,7 @@ describe('#catchAll', () => {
     ])
   })
 
-  test('Should log a reference data outage once, with its cause in the error and its dataset in the message', () => {
+  test('Should log a reference data outage once, with its cause in the error and its dataset in tenant.message', () => {
     const cause = new Error('connect ECONNREFUSED')
     const request = boomRequest(referenceDataUnavailable('countries', cause))
 
@@ -193,7 +193,7 @@ describe('#catchAll', () => {
 
     expect(request.logger.entries).toEqual([
       requestFailedLine(statusCodes.serviceUnavailable, {
-        message: `${REQUEST_FAILED_MESSAGE} for dataset countries`,
+        tenant: { message: 'dataset countries' },
         error: {
           type: 'Error',
           message: 'Reference data unavailable',

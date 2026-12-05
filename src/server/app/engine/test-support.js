@@ -19,10 +19,13 @@ import {
 import { configureSession } from './persistence/session.js'
 import { BackendRequestError } from '../services/persistence/records/errors.js'
 import { markErrorLogged } from '../../common/helpers/logging/logged-error.js'
-import { journeyEventFields } from '../../common/helpers/logging/log-fields.js'
-import { messageNaming } from '../../common/helpers/logging/message-naming.js'
 import {
-  ECS_PLATFORM_FIELDS,
+  journeyEventFields,
+  responseStatusFields,
+  tenantFields
+} from '../../common/helpers/logging/log-fields.js'
+import {
+  ecsLine,
   recordingLogger
 } from '../../common/test-helpers/ecs-log-lines.js'
 import { records as recordsReal } from '../services/persistence/records/real/index.js'
@@ -134,22 +137,14 @@ export const stubH = (request, { writesStateToRequest = false } = {}) => {
   }
 }
 
-export { recordingLogger }
-
-/** The whole ECS line for `message` at `level`, with `fields` as written. */
-export const ecsLine = ({ level, message, fields = {} }) => ({
-  ...ECS_PLATFORM_FIELDS,
-  'log.level': level,
-  message,
-  ...fields
-})
+export { ecsLine, recordingLogger }
 
 /** Asserts the logger holds exactly one line, the whole ECS line given. */
 export const expectOneLogged = (logger, logged) =>
   expect(logger.entries).toEqual([ecsLine(logged)])
 
 /** The refusal as logged: the journey id and reason as its event, at info, with
- * the other details and the error codes named in its message. */
+ * the other details and the error codes in its tenant message. */
 export const refusalLogged = ({
   journeyId,
   reason,
@@ -157,28 +152,32 @@ export const refusalLogged = ({
   ...details
 }) => ({
   level: 'info',
-  message: messageNaming(REFUSAL_LOG_MESSAGE, { ...details, errorCodes }),
-  fields: journeyEventFields({ journeyId, reason })
+  message: REFUSAL_LOG_MESSAGE,
+  fields: {
+    ...journeyEventFields({ journeyId, reason }),
+    ...tenantFields({ ...details, errorCodes })
+  }
 })
 
 export const expectNoRefusalLogged = (logger) =>
   expect(
-    logger.entries.filter(({ message }) =>
-      message.startsWith(REFUSAL_LOG_MESSAGE)
-    )
+    logger.entries.filter(({ message }) => message === REFUSAL_LOG_MESSAGE)
   ).toEqual([])
 
 export const expectOneRefusalLogged = (logger, refusal) =>
   expectOneLogged(logger, refusalLogged(refusal))
 
 /** The save fallback as logged: the journey id as its event, at warn, with the ids
- * the page passed named in its message, and err, when given, as its `error`. */
+ * the page passed in its tenant message, and err, when given, as its `error`. */
 export const saveFallbackLogged = ({ journeyId, err, ...ids }) => ({
   level: 'warn',
-  message: messageNaming(SAVE_FALLBACK_LOG_MESSAGE, ids),
+  message: SAVE_FALLBACK_LOG_MESSAGE,
   fields: {
     ...journeyEventFields({ journeyId }),
-    ...(err ? { error: errorLogged(err) } : {})
+    ...tenantFields(ids),
+    ...(err
+      ? { error: errorLogged(err), ...responseStatusFields(err.status) }
+      : {})
   }
 })
 

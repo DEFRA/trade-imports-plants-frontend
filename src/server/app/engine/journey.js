@@ -8,7 +8,7 @@ import { currentSetBase, currentSetId } from '../shared/set-context.js'
 import { records, SUBMITTED } from './persistence/records.js'
 import { buildActor } from '../../common/helpers/actor-helpers.js'
 import { journeyEventFields } from '../../common/helpers/logging/log-fields.js'
-import { messageNaming } from '../../common/helpers/logging/message-naming.js'
+import { journeyLogArguments } from '../../common/helpers/logging/journey-log-arguments.js'
 
 export {
   flowOnlyAnswersCookie,
@@ -57,8 +57,10 @@ const logJourneyActionRefused = (
   { action, journeyId, reason, ...details }
 ) => {
   request.logger.info(
-    journeyEventFields({ journeyId, reason }),
-    messageNaming(`${action} refused`, details)
+    ...journeyLogArguments(
+      { journeyId, reason, action, ...details },
+      'Journey action refused'
+    )
   )
 }
 

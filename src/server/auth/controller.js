@@ -4,7 +4,7 @@ import { verifyToken } from '../../auth/verify-token.js'
 import { getPermissions } from '../../auth/get-permissions.js'
 import { getSafeRedirect } from '../../auth/get-safe-redirect.js'
 import { recordTokenExchange } from '../../auth/token-exchange-timer.js'
-import { messageNaming } from '../common/helpers/logging/message-naming.js'
+import { tenantFields } from '../common/helpers/logging/log-fields.js'
 import { serverWideBase, sharedCopy } from '../app/shared/kit.js'
 
 const UNAUTHORISED_VIEW = 'auth/unauthorised'
@@ -136,12 +136,8 @@ export const authController = {
   organisation: {
     handler: async function (request, h) {
       request.logger?.warn(
-        messageNaming(
-          'Organisation route hit after Defra ID strategy finished',
-          {
-            redirect: request.yar.get('redirect')
-          }
-        )
+        tenantFields({ redirect: request.yar.get('redirect') }),
+        'Organisation route hit after Defra ID strategy finished'
       )
       const redirect = request.yar.get('redirect') ?? '/'
       request.yar.clear('redirect')

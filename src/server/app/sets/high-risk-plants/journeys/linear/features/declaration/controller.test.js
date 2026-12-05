@@ -145,9 +145,10 @@ describe('declaration', () => {
     expect(ecsLog.linesAtLevel('info')).toEqual([
       ecsLine({
         level: 'info',
-        message: `Declaration refused for concurrencyToken ${concurrencyToken}`,
+        message: 'Declaration refused',
         fields: {
-          event: { reference: id, reason: DECLARATION_REFUSAL.review }
+          event: { reference: id, reason: DECLARATION_REFUSAL.review },
+          tenant: { message: `concurrencyToken ${concurrencyToken}` }
         }
       })
     ])

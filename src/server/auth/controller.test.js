@@ -313,7 +313,7 @@ describe('#authController organisation', () => {
       .join('; ')
   }
 
-  test('Should log at warn where the user was going, named in the message, and send them there', async () => {
+  test('Should log at warn, with where the user was going in tenant.message, and send them there', async () => {
     const cookie = await sessionCookieRedirectingTo('/dashboard')
 
     const { statusCode, headers } = await server.inject({
@@ -327,14 +327,14 @@ describe('#authController organisation', () => {
     expect(headers.location).toBe('/dashboard')
     expect(
       ecsLog.linesWithMessage(
-        'Organisation route hit after Defra ID strategy finished for redirect /dashboard'
+        'Organisation route hit after Defra ID strategy finished'
       )
     ).toEqual([
       {
         ...ECS_PLATFORM_FIELDS,
         'log.level': 'warn',
-        message:
-          'Organisation route hit after Defra ID strategy finished for redirect /dashboard',
+        message: 'Organisation route hit after Defra ID strategy finished',
+        tenant: { message: 'redirect /dashboard' },
         ...ecsRequestFields(),
         url: { path: ORGANISATION_URL }
       }

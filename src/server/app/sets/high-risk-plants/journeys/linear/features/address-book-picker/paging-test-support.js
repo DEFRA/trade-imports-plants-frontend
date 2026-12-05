@@ -4,7 +4,6 @@ import {
   driveHandler,
   expectOneLogged
 } from '../../../../../../engine/test-support.js'
-import { messageNaming } from '../../../../../../../common/helpers/logging/message-naming.js'
 import { offeredForRole } from '../../../../../../services/address-book/index.js'
 import { STUB_BOOK } from '../../../../../../services/address-book/stub/index.js'
 import { useStubbedHighRiskPlantsJourney } from '../../test-support.js'
@@ -130,15 +129,14 @@ export const describePageServedWhenNotAsAsked = ({
       expect(result.view.context.picker.page).toBe(lastPage)
       expectOneLogged(result.logger, {
         level: 'info',
-        message: messageNaming(
+        message:
           'Address picker page is past the last page, serving the last page',
-          {
-            fieldName,
-            requestedPage: pastTheLastPage,
-            servedPage: lastPage
+        fields: {
+          event: { reference: result.journeyId },
+          tenant: {
+            message: `fieldName ${fieldName}, requestedPage ${pastTheLastPage}, servedPage ${lastPage}`
           }
-        ),
-        fields: { event: { reference: result.journeyId } }
+        }
       })
     })
 
@@ -153,11 +151,14 @@ export const describePageServedWhenNotAsAsked = ({
         expect(result.view.context.picker.page).toBe(FIRST_PAGE)
         expectOneLogged(result.logger, {
           level: 'info',
-          message: messageNaming(
+          message:
             'Address picker page is not a page number, serving the first page',
-            { fieldName, requestedPage: asked, servedPage: FIRST_PAGE }
-          ),
-          fields: { event: { reference: result.journeyId } }
+          fields: {
+            event: { reference: result.journeyId },
+            tenant: {
+              message: `fieldName ${fieldName}, requestedPage ${asked}, servedPage ${FIRST_PAGE}`
+            }
+          }
         })
       }
     )

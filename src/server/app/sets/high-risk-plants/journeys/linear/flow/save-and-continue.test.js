@@ -36,8 +36,14 @@ describe('#nextTarget — Save and continue when a required earlier answer is mi
     expect(ecsLog.linesAtLevel('info')).toEqual([
       ecsLine({
         level: 'info',
-        fields: { event: { reference: JOURNEY_ID } },
-        message: `Save and continue opened the page that asks for a missing earlier answer for savedPageId ${originPage.id}, unopenedPageId ${arrivalStatusPage.id}, missingAnswerIds commodityType`
+        fields: {
+          event: { reference: JOURNEY_ID },
+          tenant: {
+            message: `savedPageId ${originPage.id}, unopenedPageId ${arrivalStatusPage.id}, missingAnswerIds commodityType`
+          }
+        },
+        message:
+          'Save and continue opened the page that asks for a missing earlier answer'
       })
     ])
   })

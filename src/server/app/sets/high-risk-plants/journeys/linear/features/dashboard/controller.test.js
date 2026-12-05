@@ -445,8 +445,14 @@ describe.each([
     const newJourneyId = h.cookies[knownJourneysCookie()].at(-1)
     expectOneLogged(request.logger, {
       level: 'info',
-      fields: { event: { reference: newJourneyId } },
-      message: `New notification opened for entry ${entry}, organisationId ${authenticatedActor.organisationId}`
+      fields: {
+        event: { reference: newJourneyId },
+        tenant: {
+          id: authenticatedActor.organisationId,
+          message: `entry ${entry}`
+        }
+      },
+      message: 'New notification opened'
     })
   })
 
