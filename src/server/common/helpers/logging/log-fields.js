@@ -10,7 +10,7 @@ const nestedUnlessEmpty = (key, fields) => {
   return Object.keys(defined).length === 0 ? {} : { [key]: defined }
 }
 
-export const journeyEventFields = ({ journeyId, reason } = {}) =>
+export const eventFields = ({ journeyId, reason } = {}) =>
   nestedUnlessEmpty('event', { reference: journeyId, reason })
 
 export const tenantFields = ({ organisationId, ...values } = {}) =>

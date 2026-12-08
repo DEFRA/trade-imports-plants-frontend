@@ -242,7 +242,7 @@ normal next page, a retry or a fallback — logs once through `request.logger`,
 so the line carries the request's trace id. The message is fixed text and the
 context goes in the fields CDP keeps, as the workspace's
 `docs/best-practices/logging.md` maps them: the journey id as `event.reference`
-(written through `journeyEventFields`), the reason as `event.reason`, the
+(written through `eventFields`), the reason as `event.reason`, the
 organisation as `tenant.id`, and every other value the decision turned on in
 `tenant.message`, written `<name> <value>, <name> <value>` by `tenantFields`.
 Log a caught error as `{ err }`, never only its message.
@@ -260,7 +260,7 @@ codes and any other ids the branch decided on in `tenant.message`, as
 
 Every line keeps to
 [CDP's logging schema](https://github.com/DEFRA/cdp-documentation/blob/main/how-to/logging-json-schema.md),
-which drops any other field without an error. `journeyEventFields`,
+which drops any other field without an error. `eventFields`,
 `tenantFields` and `responseStatusFields` in
 [`common/helpers/logging/log-fields.js`](../../common/helpers/logging/log-fields.js)
 put the journey id and a refusal reason, the organisation and every other
@@ -303,7 +303,7 @@ The canonical example is the declaration refusal in
 ```js
 request.logger.info(
   {
-    ...journeyEventFields({ journeyId: journey.journeyId, reason }),
+    ...eventFields({ journeyId: journey.journeyId, reason }),
     ...tenantFields({ concurrencyToken: journey.concurrencyToken })
   },
   'Declaration refused'

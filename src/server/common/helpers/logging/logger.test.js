@@ -1,8 +1,9 @@
-import { createLogger, createLoggerWriting } from './logger.js'
+import { createLogger } from './logger.js'
 import { recordRequestLogFields } from './request-log-fields.js'
 import {
   ECS_PLATFORM_FIELDS,
-  recordEcsLogLines
+  recordEcsLogLines,
+  recordingLogger
 } from '../../test-helpers/ecs-log-lines.js'
 
 describe('createLogger', () => {
@@ -23,17 +24,13 @@ describe('createLogger', () => {
     ])
   })
 
-  test('Should write a line built by createLoggerWriting in the same ECS shape as the module logger', () => {
-    const written = []
-    createLoggerWriting((text) => written.push(JSON.parse(text)), {
-      enabled: true,
-      level: 'debug'
-    }).debug({ server: { address: 'cache:6380' } }, 'Cache up')
+  test('Should write a module logger line in the ECS shape', () => {
+    createLogger().info({ server: { address: 'cache:6380' } }, 'Cache up')
 
-    expect(written).toEqual([
+    expect(ecsLog.lines()).toEqual([
       {
         ...ECS_PLATFORM_FIELDS,
-        'log.level': 'debug',
+        'log.level': 'info',
         message: 'Cache up',
         server: { address: 'cache:6380' }
       }
@@ -41,11 +38,8 @@ describe('createLogger', () => {
   })
 
   test('Should nest the request fields recorded for a child logger with the http fields the line carries', () => {
-    const written = []
-    const requestLogger = createLoggerWriting(
-      (text) => written.push(JSON.parse(text)),
-      { enabled: true, level: 'debug' }
-    ).child({})
+    const logger = recordingLogger()
+    const requestLogger = logger.child({})
     recordRequestLogFields(requestLogger, {
       http: { request: { method: 'GET' } },
       url: { path: '/page' }
@@ -56,7 +50,7 @@ describe('createLogger', () => {
       'Page shown'
     )
 
-    expect(written).toEqual([
+    expect(logger.entries).toEqual([
       {
         ...ECS_PLATFORM_FIELDS,
         'log.level': 'info',

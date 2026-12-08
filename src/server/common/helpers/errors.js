@@ -2,7 +2,7 @@ import { statusCodes } from '../constants/status-codes.js'
 import { chromeFor, sharedCopy } from '../../app/shared/kit.js'
 import { errFieldUnlessLogged } from './logging/logged-error.js'
 import {
-  journeyEventFields,
+  eventFields,
   responseStatusFields,
   tenantFields
 } from './logging/log-fields.js'
@@ -32,7 +32,7 @@ export function catchAll(request, h) {
       {
         ...errFieldUnlessLogged(response),
         ...responseStatusFields(statusCode),
-        ...journeyEventFields({ journeyId: request.params?.journeyId }),
+        ...eventFields({ journeyId: request.params?.journeyId }),
         ...tenantFields({ dataset: response.data?.dataset })
       },
       'Request failed'

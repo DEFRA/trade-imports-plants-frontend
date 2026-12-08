@@ -20,7 +20,7 @@ import { configureSession } from './persistence/session.js'
 import { BackendRequestError } from '../services/persistence/records/errors.js'
 import { markErrorLogged } from '../../common/helpers/logging/logged-error.js'
 import {
-  journeyEventFields,
+  eventFields,
   responseStatusFields,
   tenantFields
 } from '../../common/helpers/logging/log-fields.js'
@@ -154,7 +154,7 @@ export const refusalLogged = ({
   level: 'info',
   message: REFUSAL_LOG_MESSAGE,
   fields: {
-    ...journeyEventFields({ journeyId, reason }),
+    ...eventFields({ journeyId, reason }),
     ...tenantFields({ ...details, errorCodes })
   }
 })
@@ -173,7 +173,7 @@ export const saveFallbackLogged = ({ journeyId, err, ...ids }) => ({
   level: 'warn',
   message: SAVE_FALLBACK_LOG_MESSAGE,
   fields: {
-    ...journeyEventFields({ journeyId }),
+    ...eventFields({ journeyId }),
     ...tenantFields(ids),
     ...(err
       ? { error: errorLogged(err), ...responseStatusFields(err.status) }

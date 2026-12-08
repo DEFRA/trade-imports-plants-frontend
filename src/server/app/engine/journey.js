@@ -7,7 +7,7 @@ import {
 import { currentSetBase, currentSetId } from '../shared/set-context.js'
 import { records, SUBMITTED } from './persistence/records.js'
 import { buildActor } from '../../common/helpers/actor-helpers.js'
-import { journeyEventFields } from '../../common/helpers/logging/log-fields.js'
+import { eventFields } from '../../common/helpers/logging/log-fields.js'
 import { journeyLogArguments } from '../../common/helpers/logging/journey-log-arguments.js'
 
 export {
@@ -86,7 +86,7 @@ const loadAndRememberJourney = async (request, h, journeyId) => {
   const loaded = await records.load({ journeyId })
   if (loaded && !(await isKnownJourney(request, journeyId))) {
     request.logger.info(
-      journeyEventFields({ journeyId }),
+      eventFields({ journeyId }),
       'Notification added to the known journeys of this session'
     )
     await session.addKnownJourney(request, h, journeyId)
