@@ -109,8 +109,11 @@ describe('copy notification action', () => {
       expect(h.cookies).toEqual({})
       expectOneLogged(request.logger, {
         level: 'info',
-        message: 'Copy refused',
-        fields: { event: { reference: source.journeyId, reason: 'not-found' } }
+        message: 'Journey action refused',
+        fields: {
+          event: { reference: source.journeyId, reason: 'not-found' },
+          tenant: { message: 'action Copy' }
+        }
       })
     })
   })
@@ -153,19 +156,16 @@ describe('copy notification action', () => {
         `${pagePath(backendJourneyId, CYA_SLUG)}?staleAction=1`
       )
       expect(h.cookies).toEqual({})
-      expect(
-        ecsLog.linesWithMessage(
-          'Copy refused as stale for postedConcurrencyToken 0'
-        )
-      ).toEqual([
+      expect(ecsLog.linesWithMessage('Copy refused as stale')).toEqual([
         ecsLine({
           level: 'info',
-          message: 'Copy refused as stale for postedConcurrencyToken 0',
+          message: 'Copy refused as stale',
           fields: {
             event: {
               reference: backendJourneyId,
               reason: 'stale-concurrency-token'
-            }
+            },
+            tenant: { message: 'postedConcurrencyToken 0' }
           }
         })
       ])

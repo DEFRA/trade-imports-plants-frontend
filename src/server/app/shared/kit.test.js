@@ -164,10 +164,11 @@ describe('#pageRoutes — a save refused as stale', () => {
       ecsLine({
         level: 'info',
         fields: {
-          event: { reference: 'journey-1', reason: 'stale-concurrency-token' }
+          event: { reference: 'journey-1', reason: 'stale-concurrency-token' },
+          tenant: { message: 'postedConcurrencyToken 3' }
         },
         message:
-          'Save refused: the notification changed since the page was shown for postedConcurrencyToken 3'
+          'Save refused: the notification changed since the page was shown'
       })
     ])
   })

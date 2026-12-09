@@ -1,5 +1,4 @@
-import { journeyEventFields } from '../../../../../../../common/helpers/logging/log-fields.js'
-import { messageNaming } from '../../../../../../../common/helpers/logging/message-naming.js'
+import { journeyLogArguments } from '../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import {
   dashboardPath,
   pagePath,
@@ -39,8 +38,7 @@ const journeyBelongsToSession = (request) =>
 
 const refuseDelete = (request, h, { journeyId, reason, ...details }) => {
   request.logger.info(
-    journeyEventFields({ journeyId, reason }),
-    messageNaming('Delete refused', details)
+    ...journeyLogArguments({ journeyId, reason, ...details }, 'Delete refused')
   )
   return h.redirect(dashboardPath())
 }

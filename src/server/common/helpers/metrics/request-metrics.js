@@ -1,6 +1,7 @@
 import { config } from '../../../../config/config.js'
 import { callCountsOf } from '../call-counts/call-counts.js'
 import { createLogger } from '../logging/logger.js'
+import { tenantFields } from '../logging/log-fields.js'
 import { isPageRequest } from '../call-counts/call-count-totals.js'
 import { recordPageRequestInBackground } from './page-request-metrics.js'
 import {
@@ -112,14 +113,6 @@ const finishedPageRequestListener =
     }
   }
 
-/**
- * Publishes, without making the request wait, every finished page request as
- * `http.server.requests` (its time from received to completed, tagged
- * `method`, `area` and `status.class`); for a posted answer the page showed
- * again with an error summary, a `journey.validation.failure` count tagged
- * `page`; and, when `callCounts.metrics.enabled` is on at registration, the
- * request's call counts. Logs at registration whether it publishes call counts.
- */
 export const requestMetrics = {
   plugin: {
     name: 'request-metrics',
@@ -127,7 +120,8 @@ export const requestMetrics = {
     register(server) {
       const publishesCallCounts = config.get('callCounts.metrics.enabled')
       logger.info(
-        `Request metrics registered, call-count metrics ${publishesCallCounts ? 'on' : 'off'}`
+        tenantFields({ callCountMetrics: publishesCallCounts ? 'on' : 'off' }),
+        'Request metrics registered'
       )
       server.events.on(
         'response',

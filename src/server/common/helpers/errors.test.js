@@ -44,7 +44,7 @@ describe('#errors', () => {
     await server.stop({ timeout: 0 })
   })
 
-  test('Should provide expected Not Found page', async () => {
+  test('Should render the Page not found page with a 404 for an unknown path', async () => {
     const { result, statusCode } = await server.inject({
       method: 'GET',
       url: '/non-existent-path'
@@ -185,7 +185,7 @@ describe('#catchAll', () => {
     ])
   })
 
-  test('Should log a reference data outage once, with its cause in the error and its dataset in the message', () => {
+  test('Should log a reference data outage once, with its cause in the error and its dataset in tenant.message', () => {
     const cause = new Error('connect ECONNREFUSED')
     const request = boomRequest(referenceDataUnavailable('countries', cause))
 
@@ -193,12 +193,34 @@ describe('#catchAll', () => {
 
     expect(request.logger.entries).toEqual([
       requestFailedLine(statusCodes.serviceUnavailable, {
-        message: `${REQUEST_FAILED_MESSAGE} for dataset countries`,
+        tenant: { message: 'dataset countries' },
         error: {
           type: 'Error',
           message: 'Reference data unavailable',
           stack_trace: expect.stringMatching(
             /^Error: Reference data unavailable\n[\s\S]*caused by: Error: connect ECONNREFUSED/
+          )
+        }
+      })
+    ])
+  })
+
+  test('Should log the cause and dataset a server error carries in place of the error itself', () => {
+    const causeMessage = 'upstream socket hang up'
+    const cause = new Error(causeMessage)
+    const request = mockRequest(statusCodes.serviceUnavailable)
+    request.response.data = { dataset: 'countries', cause }
+
+    catchAll(request, stubH(request))
+
+    expect(request.logger.entries).toEqual([
+      requestFailedLine(statusCodes.serviceUnavailable, {
+        tenant: { message: 'dataset countries' },
+        error: {
+          type: 'Error',
+          message: causeMessage,
+          stack_trace: expect.stringMatching(
+            /^Error: upstream socket hang up\n/
           )
         }
       })

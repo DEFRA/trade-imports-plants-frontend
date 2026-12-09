@@ -362,9 +362,11 @@ describe('POST commodity-type — changing the type of a consignment with lines'
 
     expectOneLogged(result.logger, {
       level: 'info',
-      fields: { event: { reference: result.journeyId } },
-      message:
-        'Commodity lines removed by a commodity type change for removed 1'
+      fields: {
+        event: { reference: result.journeyId },
+        tenant: { message: 'removed 1' }
+      },
+      message: 'Commodity lines removed by a commodity type change'
     })
   })
 })
