@@ -26,14 +26,6 @@ const manifestPath = path.join(
 
 let webpackManifest
 
-/**
- * The service-navigation item whose section the request path is in. Every
- * notification page is in the dashboard's section.
- *
- * @param {string} [requestPath] - the request path.
- * @returns {string|null} the id of the active navigation item, or null outside
- * every set and every section.
- */
 export function activeNavigationItem(requestPath = '') {
   if (!hasSetContext()) {
     return null
