@@ -205,6 +205,28 @@ describe('#catchAll', () => {
     ])
   })
 
+  test('Should log the cause and dataset a server error carries in place of the error itself', () => {
+    const causeMessage = 'upstream socket hang up'
+    const cause = new Error(causeMessage)
+    const request = mockRequest(statusCodes.serviceUnavailable)
+    request.response.data = { dataset: 'countries', cause }
+
+    catchAll(request, stubH(request))
+
+    expect(request.logger.entries).toEqual([
+      requestFailedLine(statusCodes.serviceUnavailable, {
+        tenant: { message: 'dataset countries' },
+        error: {
+          type: 'Error',
+          message: causeMessage,
+          stack_trace: expect.stringMatching(
+            /^Error: upstream socket hang up\n/
+          )
+        }
+      })
+    ])
+  })
+
   test('Should leave non-Boom responses untouched', () => {
     const request = {
       response: { statusCode: 302 },
