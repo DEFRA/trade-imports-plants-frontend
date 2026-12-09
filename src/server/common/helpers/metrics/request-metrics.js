@@ -113,14 +113,6 @@ const finishedPageRequestListener =
     }
   }
 
-/**
- * Publishes, without making the request wait, every finished page request as
- * `http.server.requests` (its time from received to completed, tagged
- * `method`, `area` and `status.class`); for a posted answer the page showed
- * again with an error summary, a `journey.validation.failure` count tagged
- * `page`; and, when `callCounts.metrics.enabled` is on at registration, the
- * request's call counts. Logs at registration whether it publishes call counts.
- */
 export const requestMetrics = {
   plugin: {
     name: 'request-metrics',
