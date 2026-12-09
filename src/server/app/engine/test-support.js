@@ -139,12 +139,9 @@ export const stubH = (request, { writesStateToRequest = false } = {}) => {
 
 export { ecsLine, recordingLogger }
 
-/** Asserts the logger holds exactly one line, the whole ECS line given. */
 export const expectOneLogged = (logger, logged) =>
   expect(logger.entries).toEqual([ecsLine(logged)])
 
-/** The refusal as logged: the journey id and reason as its event, at info, with
- * the other details and the error codes in its tenant message. */
 export const refusalLogged = ({
   journeyId,
   reason,
@@ -167,8 +164,6 @@ export const expectNoRefusalLogged = (logger) =>
 export const expectOneRefusalLogged = (logger, refusal) =>
   expectOneLogged(logger, refusalLogged(refusal))
 
-/** The save fallback as logged: the journey id as its event, at warn, with the ids
- * the page passed in its tenant message, and err, when given, as its `error`. */
 export const saveFallbackLogged = ({ journeyId, err, ...ids }) => ({
   level: 'warn',
   message: SAVE_FALLBACK_LOG_MESSAGE,
