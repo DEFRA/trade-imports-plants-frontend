@@ -199,7 +199,7 @@ describe('context and cache', () => {
         await contextFromFirstLoad(mockRequest)
       })
 
-      test('Should log that the Webpack Manifest file is not available', () => {
+      test('Should log Webpack manifest not found with tenant.message manifestName assets-manifest.json', () => {
         expect(logged.lines()).toEqual([
           ecsLine({
             level: 'error',
