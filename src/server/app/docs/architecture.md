@@ -302,11 +302,14 @@ The canonical example is the declaration refusal in
 
 ```js
 request.logger.info(
-  {
-    ...eventFields({ journeyId: journey.journeyId, reason }),
-    ...tenantFields({ concurrencyToken: journey.concurrencyToken })
-  },
-  'Declaration refused'
+  ...journeyLogArguments(
+    {
+      journeyId: journey.journeyId,
+      reason,
+      concurrencyToken: journey.concurrencyToken
+    },
+    'Declaration refused'
+  )
 )
 ```
 
