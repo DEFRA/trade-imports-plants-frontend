@@ -36,19 +36,6 @@ const idsOfferedFor = (role) =>
     (record) => record.id
   )
 
-/**
- * The paging cases every address picker's GET route shares. Every picker's
- * stub list runs past one page, so each proves a second page; the no-paging
- * case comes from a search that narrows the addresses found back onto one.
- *
- * @param {object} picker
- * @param {string} picker.pickerName - the page's name, for the describe
- * @param {Function} picker.get - the page's GET handler
- * @param {Function} picker.seed - gives the journey state the page opens on
- * @param {string} [picker.role] - the address-book role the page asks for
- * @param {number} picker.wholeCount - how many stub records this picker offers: those carrying its role, together with those carrying none
- * @param {string[]} picker.denmarkMatches - the stub record ids a "Denmark" search lists on this picker
- */
 export const describePaging = ({
   pickerName,
   get,
