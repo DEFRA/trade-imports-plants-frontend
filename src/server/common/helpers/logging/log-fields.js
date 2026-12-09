@@ -19,6 +19,9 @@ export const tenantFields = ({ organisationId, ...values } = {}) =>
     message: namedValuesText(values)
   })
 
+export const userFields = ({ userId } = {}) =>
+  nestedUnlessEmpty('user', { id: userId })
+
 export const responseStatusFields = (statusCode) =>
   Number.isInteger(statusCode)
     ? { http: { response: { status_code: statusCode } } }

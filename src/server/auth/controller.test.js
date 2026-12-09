@@ -225,8 +225,8 @@ describe('#authController', () => {
   describe('the lines a refused sign-in logs', () => {
     const ecsLog = recordEcsLogLines()
 
-    test('GET /auth/sign-in-oidc logs a token with no organisation at error, with no crn', async () => {
-      await signInOidc({ organisationId: null })
+    test('GET /auth/sign-in-oidc logs a token with no organisation at error, with the token subject as user.id', async () => {
+      await signInOidc({ organisationId: null, sub: 'defra-id-subject-1' })
 
       expect(ecsLog.linesAtLevel('error')).toEqual([
         {
@@ -234,7 +234,8 @@ describe('#authController', () => {
           'log.level': 'error',
           message: 'Sign-in rejected: missing organisationId in Defra ID token',
           ...ecsRequestFields(),
-          url: { path: SIGN_IN_OIDC_URL }
+          url: { path: SIGN_IN_OIDC_URL },
+          user: { id: 'defra-id-subject-1' }
         }
       ])
     })

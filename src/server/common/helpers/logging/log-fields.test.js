@@ -4,7 +4,8 @@ import {
   eventFields,
   mergeLineFields,
   responseStatusFields,
-  tenantFields
+  tenantFields,
+  userFields
 } from './log-fields.js'
 
 describe('#eventFields', () => {
@@ -67,6 +68,21 @@ describe('#tenantFields', () => {
     'Should write no tenant for %o',
     (values) => {
       expect(tenantFields(values)).toEqual({})
+    }
+  )
+})
+
+describe('#userFields', () => {
+  test('Should put the user id in user.id', () => {
+    expect(userFields({ userId: 'user-1' })).toStrictEqual({
+      user: { id: 'user-1' }
+    })
+  })
+
+  test.each([[{}], [{ userId: null }], [undefined]])(
+    'Should write no user for %o',
+    (values) => {
+      expect(userFields(values)).toEqual({})
     }
   )
 })

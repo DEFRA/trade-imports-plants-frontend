@@ -4,7 +4,10 @@ import { verifyToken } from '../../auth/verify-token.js'
 import { getPermissions } from '../../auth/get-permissions.js'
 import { getSafeRedirect } from '../../auth/get-safe-redirect.js'
 import { recordTokenExchange } from '../../auth/token-exchange-timer.js'
-import { tenantFields } from '../common/helpers/logging/log-fields.js'
+import {
+  tenantFields,
+  userFields
+} from '../common/helpers/logging/log-fields.js'
 import { serverWideBase, sharedCopy } from '../app/shared/kit.js'
 
 const UNAUTHORISED_VIEW = 'auth/unauthorised'
@@ -34,6 +37,7 @@ export const authController = {
 
       if (!profile.organisationId) {
         request.logger?.error(
+          userFields({ userId: profile.sub }),
           'Sign-in rejected: missing organisationId in Defra ID token'
         )
         return h.view(
