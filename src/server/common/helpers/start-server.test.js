@@ -45,13 +45,17 @@ import { createServer } from '../../server.js'
 describe('#startServer', () => {
   describe('When server starts', () => {
     let server
+    let originalHttpProxy
 
     beforeAll(async () => {
+      originalHttpProxy = config.get('httpProxy')
+      config.set('httpProxy', null)
       server = await startServer()
     })
 
     afterAll(async () => {
       await server?.stop({ timeout: 0 })
+      config.set('httpProxy', originalHttpProxy)
     })
 
     test('answers the health check with 200 and success once started', async () => {
