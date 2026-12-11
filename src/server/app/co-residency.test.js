@@ -10,6 +10,7 @@ import { authRoutes } from '../auth/index.js'
 import { authController } from '../auth/controller.js'
 import { catchAll } from '../common/helpers/errors.js'
 import { mockOidcConfig } from '../common/test-helpers/mock-oidc-config.js'
+import { setCookiesOf } from '../common/test-helpers/cookies.js'
 import {
   currentSetId,
   enterSetContext,
@@ -84,7 +85,7 @@ const pathScopedCookieJar = () => {
   const cookies = new Map()
   return {
     absorb(response) {
-      for (const header of response.headers['set-cookie'] ?? []) {
+      for (const header of setCookiesOf(response)) {
         const [pair, ...attributes] = header
           .split(';')
           .map((part) => part.trim())
