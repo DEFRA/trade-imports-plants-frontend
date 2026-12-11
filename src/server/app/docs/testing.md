@@ -13,6 +13,7 @@ Important composition and convention checks include:
 
 - [`src/server/app/routes.test.js`](../routes.test.js)
 - [`src/server/app/contract.test.js`](../contract.test.js)
+- [`src/server/app/request-contract.test.js`](../request-contract.test.js): the create redirect under the set base, the crumb, the concurrency token, the trail parameter, the stub sign-in redirect and session cookie, and the `/auth`, `/health` and `/public` routes at the root
 - [`src/server/app/copy-convention.test.js`](../copy-convention.test.js)
 - [`src/server/app/copy-parity.test.js`](../copy-parity.test.js)
 - [`src/server/app/indexed.test.js`](../indexed.test.js)
@@ -20,7 +21,7 @@ Important composition and convention checks include:
 - [`src/server/app/obligation-purity.test.js`](../obligation-purity.test.js)
 - [`src/server/app/one-load-per-request.test.js`](../one-load-per-request.test.js)
 
-The contract test is the table that pins each collecting controller to
+The collecting-controller contract test is the table that pins each collecting controller to
 committing exactly the obligations its `meta.collects` declares. That table is
 manual: a controller absent from it does not make the test fail, so every new
 collecting page adds its own case even when the suite is green. The recipes
@@ -72,9 +73,9 @@ is involved:
 - `features` runs co-located journey feature specs from
   `src/server/app/sets/high-risk-plants/journeys/linear/features/`
 
-Both projects match nothing today. `fit/` holds only its `sign-in.js` helper and
-the set owns no features, so `npm run test:fit` passes vacuously. Treat a green
-Playwright run as no evidence until the first spec lands.
+`fit/` holds the journey smoke spec (`journey-smoke.fit.spec.js`) and its
+helpers, and each feature holds its own `*.fit.spec.js`. `npm run test:fit`
+runs both.
 
 The platform index does not define set-specific test cases. See the
 [high-risk-plants testing guide](../sets/high-risk-plants/docs/testing.md) for
