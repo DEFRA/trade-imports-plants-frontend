@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { journeyLogArguments } from './journey-log-arguments.js'
+import { markErrorLogged } from './logged-error.js'
 
 describe('#journeyLogArguments', () => {
   it('Should put the journey id and reason on the event, the organisation in the tenant id and the other values in the tenant message, under the message unchanged', () => {
@@ -30,7 +31,7 @@ describe('#journeyLogArguments', () => {
     expect(fields).toStrictEqual({ event: { reference: 'j-1' } })
   })
 
-  it('Should carry the error and its status code', () => {
+  it('Should carry an error not yet logged, with its status code', () => {
     const err = Object.assign(new Error('boom'), { status: 502 })
 
     const [fields] = journeyLogArguments({ journeyId: 'j-1', err }, 'Failed')
@@ -40,5 +41,15 @@ describe('#journeyLogArguments', () => {
       http: { response: { status_code: 502 } },
       event: { reference: 'j-1' }
     })
+  })
+
+  it('Should leave out an error already logged where it was raised', () => {
+    const err = markErrorLogged(
+      Object.assign(new Error('boom'), { status: 502 })
+    )
+
+    const [fields] = journeyLogArguments({ journeyId: 'j-1', err }, 'Failed')
+
+    expect(fields).toStrictEqual({ event: { reference: 'j-1' } })
   })
 })
