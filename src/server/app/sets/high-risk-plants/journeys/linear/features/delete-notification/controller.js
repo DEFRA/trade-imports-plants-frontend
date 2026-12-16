@@ -1,4 +1,3 @@
-import { journeyLogArguments } from '../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import {
   dashboardPath,
   pagePath,
@@ -36,10 +35,8 @@ const deletable = (journey) =>
 const journeyBelongsToSession = (request) =>
   isKnownJourney(request, request.params.journeyId)
 
-const refuseDelete = (request, h, { journeyId, reason, ...details }) => {
-  request.logger.info(
-    ...journeyLogArguments({ journeyId, reason, ...details }, 'Delete refused')
-  )
+const refuseDelete = (request, h, refusal) => {
+  kit.logRefusal(request, { ...refusal, message: 'Delete refused' })
   return h.redirect(dashboardPath())
 }
 
