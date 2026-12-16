@@ -1,7 +1,7 @@
 import hapi from '@hapi/hapi'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 
-import { responseStatusFields } from './log-fields.js'
+import { journeyLogArguments } from './journey-log-arguments.js'
 import { requestLogger } from './request-logger.js'
 import {
   ECS_PLATFORM_FIELDS,
@@ -67,10 +67,7 @@ describe('#requestLogger lines', () => {
         path: '/refused',
         handler: (request) => {
           const err = Object.assign(new Error('Bad gateway'), { status: 502 })
-          request.logger.info(
-            { err, ...responseStatusFields(err.status) },
-            BACKEND_REFUSED
-          )
+          request.logger.warn(...journeyLogArguments({ err }, BACKEND_REFUSED))
           return 'ok'
         }
       },
@@ -156,7 +153,7 @@ describe('#requestLogger lines', () => {
     expect(ecsLog.linesWithMessage(BACKEND_REFUSED)).toEqual([
       {
         ...ECS_PLATFORM_FIELDS,
-        'log.level': INFO,
+        'log.level': 'warn',
         message: BACKEND_REFUSED,
         url: { path: '/refused' },
         http: {
