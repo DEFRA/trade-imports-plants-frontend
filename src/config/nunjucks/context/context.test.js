@@ -199,11 +199,11 @@ describe('context and cache', () => {
         await contextImport.context(mockRequest)
       })
 
-      test('Should log Webpack manifest not found with tenant.message manifestName assets-manifest.json', () => {
+      test('Should log Webpack manifest could not be read with tenant.message manifestName assets-manifest.json', () => {
         expect(logged.lines()).toEqual([
           ecsLine({
             level: 'error',
-            message: 'Webpack manifest not found',
+            message: 'Webpack manifest could not be read',
             fields: {
               tenant: { message: 'manifestName assets-manifest.json' },
               error: {
