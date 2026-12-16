@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 
 import {
   addressBookAnswering,
+  expectedJourneyLine,
   expectOneLogged,
   expectOneRefusalLogged,
   journeyRequest,
@@ -40,14 +41,16 @@ describe('#resolveSelectionOnSave', () => {
     const selection = await save(request, '')
 
     expect(selection).toEqual({ outcome: SELECTION.nothingChosen })
-    expectOneLogged(request.logger, {
-      level: 'info',
-      fields: {
-        event: { reference: JOURNEY_ID },
-        tenant: { message: `fieldName ${FIELD_NAME}` }
-      },
-      message: 'Address picker saved with no address chosen, nothing committed'
-    })
+    expectOneLogged(
+      request.logger,
+      expectedJourneyLine({
+        level: 'info',
+        message:
+          'Address picker saved with no address chosen, nothing committed',
+        journeyId: JOURNEY_ID,
+        fieldName: FIELD_NAME
+      })
+    )
   })
 
   it('Should refuse an id the address book does not hold, logging the refused id', async () => {

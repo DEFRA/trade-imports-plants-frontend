@@ -7,6 +7,7 @@ import { records as recordsStub } from '../../../../../../services/persistence/r
 import { records as realRecords } from '../../../../../../services/persistence/records/real/index.js'
 import {
   ecsLine,
+  expectedJourneyLine,
   expectNoRefusalLogged,
   fetchMock,
   journeyRequest,
@@ -143,17 +144,16 @@ describe('declaration', () => {
     const { status, concurrencyToken } = await store.get(id)
     expect(status).toBe(state.DRAFT)
     expect(ecsLog.linesAtLevel('info')).toEqual([
-      ecsLine({
-        level: 'info',
-        message: 'Declaration refused',
-        fields: {
-          event: { reference: id, reason: DECLARATION_REFUSAL.review },
-          tenant: {
-            id: '5900001',
-            message: `concurrencyToken ${concurrencyToken}`
-          }
-        }
-      })
+      ecsLine(
+        expectedJourneyLine({
+          level: 'info',
+          message: 'Declaration refused',
+          journeyId: id,
+          reason: DECLARATION_REFUSAL.review,
+          organisationId: '5900001',
+          concurrencyToken
+        })
+      )
     ])
   })
 

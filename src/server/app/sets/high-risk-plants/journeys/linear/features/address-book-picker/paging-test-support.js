@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   driveHandler,
+  expectedJourneyLine,
   expectOneLogged
 } from '../../../../../../engine/test-support.js'
 import { offeredForRole } from '../../../../../../services/address-book/index.js'
@@ -114,17 +115,18 @@ export const describePageServedWhenNotAsAsked = ({
       })
 
       expect(result.view.context.picker.page).toBe(lastPage)
-      expectOneLogged(result.logger, {
-        level: 'info',
-        message:
-          'Address picker page is past the last page, serving the last page',
-        fields: {
-          event: { reference: result.journeyId },
-          tenant: {
-            message: `fieldName ${fieldName}, requestedPage ${pastTheLastPage}, servedPage ${lastPage}`
-          }
-        }
-      })
+      expectOneLogged(
+        result.logger,
+        expectedJourneyLine({
+          level: 'info',
+          message:
+            'Address picker page is past the last page, serving the last page',
+          journeyId: result.journeyId,
+          fieldName,
+          requestedPage: pastTheLastPage,
+          servedPage: lastPage
+        })
+      )
     })
 
     it.each(['nonsense', '3abc', '2.9', '1e3', '0', '-1'])(
@@ -136,17 +138,18 @@ export const describePageServedWhenNotAsAsked = ({
         })
 
         expect(result.view.context.picker.page).toBe(FIRST_PAGE)
-        expectOneLogged(result.logger, {
-          level: 'info',
-          message:
-            'Address picker page is not a page number, serving the first page',
-          fields: {
-            event: { reference: result.journeyId },
-            tenant: {
-              message: `fieldName ${fieldName}, requestedPage ${asked}, servedPage ${FIRST_PAGE}`
-            }
-          }
-        })
+        expectOneLogged(
+          result.logger,
+          expectedJourneyLine({
+            level: 'info',
+            message:
+              'Address picker page is not a page number, serving the first page',
+            journeyId: result.journeyId,
+            fieldName,
+            requestedPage: asked,
+            servedPage: FIRST_PAGE
+          })
+        )
       }
     )
   })

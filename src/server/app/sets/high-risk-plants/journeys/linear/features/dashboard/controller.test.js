@@ -22,6 +22,7 @@ import {
 } from '../../../../../../shared/kit.js'
 import {
   authenticatedActor,
+  expectedJourneyLine,
   expectOneLogged,
   journeyRequest,
   stubH,
@@ -443,17 +444,16 @@ describe.each([
     await openNotification(request, h)
 
     const newJourneyId = h.cookies[knownJourneysCookie()].at(-1)
-    expectOneLogged(request.logger, {
-      level: 'info',
-      fields: {
-        event: { reference: newJourneyId },
-        tenant: {
-          id: authenticatedActor.organisationId,
-          message: `entry ${entry}`
-        }
-      },
-      message: 'New notification opened'
-    })
+    expectOneLogged(
+      request.logger,
+      expectedJourneyLine({
+        level: 'info',
+        message: 'New notification opened',
+        journeyId: newJourneyId,
+        organisationId: authenticatedActor.organisationId,
+        entry
+      })
+    )
   })
 
   it('Should open the first page of the new notification carrying where it was started', async () => {

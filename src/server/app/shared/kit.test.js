@@ -8,6 +8,7 @@ import {
 import { AMEND, DRAFT } from '../engine/index.js'
 import {
   ecsLine,
+  expectedJourneyLine,
   refusalLogged,
   saveFallbackLogged,
   expectOneRefusalLogged,
@@ -161,15 +162,16 @@ describe('#pageRoutes — a save refused as stale', () => {
         '/notifications/journey-1/origin?from=notification-view&staleAction=1'
     })
     expect(ecsLog.lines()).toEqual([
-      ecsLine({
-        level: 'info',
-        fields: {
-          event: { reference: 'journey-1', reason: 'stale-concurrency-token' },
-          tenant: { message: 'postedConcurrencyToken 3' }
-        },
-        message:
-          'Save refused: the notification changed since the page was shown'
-      })
+      ecsLine(
+        expectedJourneyLine({
+          level: 'info',
+          message:
+            'Save refused: the notification changed since the page was shown',
+          journeyId: 'journey-1',
+          reason: 'stale-concurrency-token',
+          postedConcurrencyToken: 3
+        })
+      )
     ])
   })
 })

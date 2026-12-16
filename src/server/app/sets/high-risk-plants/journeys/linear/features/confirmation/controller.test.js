@@ -7,6 +7,7 @@ import { records as recordsStub } from '../../../../../../services/persistence/r
 import {
   authenticatedCredentials,
   driveHandler,
+  expectedJourneyLine,
   expectOneLogged,
   journeyRequest,
   stubH
@@ -156,17 +157,17 @@ describe('confirmation', () => {
       expect(response).toEqual({
         redirect: `${SET_BASE}/notifications/${journeyId}/declaration`
       })
-      expectOneLogged(logger, {
-        level: 'info',
-        fields: {
-          event: { reference: journeyId, reason: 'not-submitted' },
-          tenant: {
-            id: authenticatedCredentials.organisationId,
-            message: `status ${status}`
-          }
-        },
-        message: 'Confirmation refused'
-      })
+      expectOneLogged(
+        logger,
+        expectedJourneyLine({
+          level: 'info',
+          message: 'Confirmation refused',
+          journeyId,
+          reason: 'not-submitted',
+          organisationId: authenticatedCredentials.organisationId,
+          status
+        })
+      )
       expect((await store.get(journeyId)).status).toBe(status)
     }
   )

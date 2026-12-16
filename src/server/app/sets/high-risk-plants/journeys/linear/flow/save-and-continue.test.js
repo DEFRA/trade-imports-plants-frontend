@@ -1,7 +1,11 @@
 import { SET_BASE } from '../../../set.js'
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { ecsLine, journeyRequest } from '../../../../../engine/test-support.js'
+import {
+  ecsLine,
+  expectedJourneyLine,
+  journeyRequest
+} from '../../../../../engine/test-support.js'
 import { nextTarget, withTrail } from '../../../../../shared/kit.js'
 import {
   installHighRiskPlantsJourney,
@@ -34,17 +38,17 @@ describe('#nextTarget — Save and continue when a required earlier answer is mi
       ])
     )
     expect(ecsLog.linesAtLevel('info')).toEqual([
-      ecsLine({
-        level: 'info',
-        fields: {
-          event: { reference: JOURNEY_ID },
-          tenant: {
-            message: `savedPageId ${originPage.id}, unopenedPageId ${arrivalStatusPage.id}, missingAnswerIds commodityType`
-          }
-        },
-        message:
-          'Save and continue opened the page that asks for a missing earlier answer'
-      })
+      ecsLine(
+        expectedJourneyLine({
+          level: 'info',
+          message:
+            'Save and continue opened the page that asks for a missing earlier answer',
+          journeyId: JOURNEY_ID,
+          savedPageId: originPage.id,
+          unopenedPageId: arrivalStatusPage.id,
+          missingAnswerIds: ['commodityType']
+        })
+      )
     ])
   })
 

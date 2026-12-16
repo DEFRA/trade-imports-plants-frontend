@@ -51,6 +51,8 @@ const JOURNEY_REFUSAL = Object.freeze({
   NOT_EDITABLE: 'not-editable'
 })
 
+export const JOURNEY_ACTION_REFUSED_MESSAGE = 'Journey action refused'
+
 const logJourneyActionRefused = (
   request,
   { action, journeyId, reason, ...details }

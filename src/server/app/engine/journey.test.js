@@ -29,6 +29,7 @@ import {
   authenticatedCredentials,
   backendJourneyId,
   backendNotification,
+  expectOneJourneyActionRefusedLogged,
   expectOneLogged,
   journeyRequest,
   recordingH
@@ -50,7 +51,6 @@ const { scalarField } = obligationSet()
 
 fetchMock.enableMocks()
 
-const JOURNEY_ACTION_REFUSED = 'Journey action refused'
 const jsonOf = (request) => request.clone().json()
 
 const submittedJourney = async () => {
@@ -194,13 +194,11 @@ describe('#amendableJourney', () => {
 
     expect(journey).toBeUndefined()
     expect((await store.get(journeyId)).status).toBe(status)
-    expectOneLogged(request.logger, {
-      level: 'info',
-      fields: {
-        event: { reference: journeyId, reason: 'not-editable' },
-        tenant: { message: `action Amend, status ${status}` }
-      },
-      message: JOURNEY_ACTION_REFUSED
+    expectOneJourneyActionRefusedLogged(request.logger, {
+      journeyId,
+      reason: 'not-editable',
+      action: 'Amend',
+      status
     })
   }
 
@@ -251,13 +249,10 @@ describe('#amendableJourney against the backend', () => {
         url: `${notificationsUrl}/${backendJourneyId}/fulfilments`
       }
     ])
-    expectOneLogged(request.logger, {
-      level: 'info',
-      fields: {
-        event: { reference: backendJourneyId, reason: 'not-found' },
-        tenant: { message: 'action Amend' }
-      },
-      message: JOURNEY_ACTION_REFUSED
+    expectOneJourneyActionRefusedLogged(request.logger, {
+      journeyId: backendJourneyId,
+      reason: 'not-found',
+      action: 'Amend'
     })
   })
 })
@@ -324,13 +319,10 @@ describe('#copyJourney', () => {
 
     expect(copied).toBeUndefined()
     expect(h.cookies).toEqual({})
-    expectOneLogged(request.logger, {
-      level: 'info',
-      fields: {
-        event: { reference: sourceId, reason: 'not-found' },
-        tenant: { message: 'action Copy' }
-      },
-      message: JOURNEY_ACTION_REFUSED
+    expectOneJourneyActionRefusedLogged(request.logger, {
+      journeyId: sourceId,
+      reason: 'not-found',
+      action: 'Copy'
     })
   })
 })

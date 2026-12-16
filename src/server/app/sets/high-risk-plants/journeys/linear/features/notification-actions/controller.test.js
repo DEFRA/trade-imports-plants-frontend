@@ -12,7 +12,7 @@ import { knownJourneysCookie } from '../../../../../../engine/journey.js'
 import {
   backendJourneyId,
   ecsLine,
-  expectOneLogged,
+  expectOneJourneyActionRefusedLogged,
   fetchMock,
   journeyRequest,
   stubH,
@@ -107,13 +107,10 @@ describe('copy notification action', () => {
 
       expect(response.redirect).toBe(dashboardPath())
       expect(h.cookies).toEqual({})
-      expectOneLogged(request.logger, {
-        level: 'info',
-        message: 'Journey action refused',
-        fields: {
-          event: { reference: source.journeyId, reason: 'not-found' },
-          tenant: { message: 'action Copy' }
-        }
+      expectOneJourneyActionRefusedLogged(request.logger, {
+        journeyId: source.journeyId,
+        reason: 'not-found',
+        action: 'Copy'
       })
     })
   })
