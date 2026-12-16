@@ -15,7 +15,7 @@ describe('#requestLogFields', () => {
     expect(requestLogFieldsOf(logger)).toBe(fields)
   })
 
-  test('Should give nothing for a logger with no recorded fields', () => {
+  test('Should give no fields for a logger nothing was recorded for', () => {
     expect(requestLogFieldsOf({})).toEqual({})
   })
 
