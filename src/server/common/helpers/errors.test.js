@@ -94,7 +94,6 @@ describe('#errors', () => {
 
 describe('#catchAll', () => {
   const errorPage = 'shared/error'
-  const REQUEST_FAILED_MESSAGE = 'Request failed'
   const JOURNEY_ID = 'journey-1'
   const boomRequest = (response, params = {}) => ({
     response,
@@ -106,7 +105,7 @@ describe('#catchAll', () => {
   const requestFailedLine = (statusCode, fields) => ({
     ...ECS_PLATFORM_FIELDS,
     'log.level': 'error',
-    message: REQUEST_FAILED_MESSAGE,
+    message: 'Request failed',
     http: { response: { status_code: statusCode } },
     ...fields
   })
