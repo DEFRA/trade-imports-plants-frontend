@@ -9,7 +9,11 @@ import {
   defraIdJwksCall,
   useDefraIdNetwork
 } from '../server/common/test-helpers/defra-id-network.js'
-import { recordEcsLogLines } from '../server/common/test-helpers/ecs-log-lines.js'
+import {
+  ecsError,
+  expectedExternalCallLine,
+  recordEcsLogLines
+} from '../server/common/test-helpers/ecs-log-lines.js'
 import { recordEmfDocuments } from '../server/common/test-helpers/emf-documents.js'
 
 const getTraceIdMock = vi.hoisted(() => vi.fn())
@@ -70,10 +74,15 @@ describe('verifyToken', () => {
         { ...defraIdJwksCall, failure: 0 }
       ])
     )
-    expect(jwksLine()['log.level']).toBe('info')
-    expect(jwksLine().message).toBe('External call completed')
-    expect(jwksLine().event.outcome).toBe('success')
-    expect(jwksLine().tenant).toEqual({ message: 'interfaceId SYN-12' })
+    expect(jwksLine()).toEqual(
+      expectedExternalCallLine({
+        level: 'info',
+        action: 'defra-id/jwks',
+        outcome: 'success',
+        interfaceId: 'SYN-12',
+        fields: { trace: { id: traceId } }
+      })
+    )
   })
 
   test('sends an empty tracing header when the request has no trace id', async () => {
@@ -118,10 +127,18 @@ describe('verifyToken', () => {
         { ...defraIdJwksCall, failure: 1 }
       ])
     )
-    expect(jwksLine()['log.level']).toBe('warn')
-    expect(jwksLine().http).toEqual({ response: { status_code: 503 } })
-    expect(jwksLine().message).toBe('External call completed')
-    expect(jwksLine().event.outcome).toBe('failure')
-    expect(jwksLine().tenant).toEqual({ message: 'interfaceId SYN-12' })
+    expect(jwksLine()).toEqual(
+      expectedExternalCallLine({
+        level: 'warn',
+        action: 'defra-id/jwks',
+        outcome: 'failure',
+        statusCode: 503,
+        interfaceId: 'SYN-12',
+        fields: {
+          trace: { id: traceId },
+          error: ecsError(new Error('Response Error: 503 Service Unavailable'))
+        }
+      })
+    )
   })
 })
