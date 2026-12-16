@@ -12,6 +12,11 @@ import { serverWideBase, sharedCopy } from '../app/shared/kit.js'
 
 const UNAUTHORISED_VIEW = 'auth/unauthorised'
 
+const signInIdsFields = ({ crn, organisationId }) => ({
+  ...userFields({ userId: crn }),
+  ...tenantFields({ organisationId })
+})
+
 export const authController = {
   signin: {
     handler: async function (_request, h) {
@@ -37,7 +42,7 @@ export const authController = {
 
       if (!profile.organisationId) {
         request.logger?.error(
-          userFields({ userId: profile.sub }),
+          signInIdsFields(profile),
           'Sign-in rejected: missing organisationId in Defra ID token'
         )
         return h.view(
