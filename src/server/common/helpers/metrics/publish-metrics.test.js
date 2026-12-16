@@ -80,7 +80,7 @@ describe('publish metrics', () => {
         message: 'Could not publish metrics',
         tenant: {
           message:
-            'metricNames external.call.duration+external.call.failure, dependency address-book, operation list-addresses'
+            'metricNames external.call.duration,external.call.failure, dependency address-book, operation list-addresses'
         },
         error: {
           type: 'Error',
