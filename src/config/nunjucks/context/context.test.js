@@ -3,7 +3,6 @@ import {
   SET_ID
 } from '../../../server/app/sets/high-risk-plants/set.js'
 import { vi } from 'vitest'
-import { context as contextFromFirstLoad } from './context.js'
 import {
   ecsLine,
   recordEcsLogLines
@@ -33,10 +32,6 @@ const registerSetMountAfterModuleReset = async () => {
 }
 
 describe('context and cache', () => {
-  beforeAll(() => {
-    vi.resetModules()
-  })
-
   beforeEach(async () => {
     mockReadFileSync.mockReset()
     vi.resetModules()
@@ -191,12 +186,17 @@ describe('context and cache', () => {
     })
 
     describe('When webpack manifest file read fails', () => {
-      const logged = recordEcsLogLines()
+      const logged = recordEcsLogLines({ resetModules: true })
+      let contextImport
+
+      beforeAll(async () => {
+        contextImport = await import('./context.js')
+      })
 
       beforeEach(async () => {
         mockReadFileSync.mockReturnValue(new Error('File not found'))
 
-        await contextFromFirstLoad(mockRequest)
+        await contextImport.context(mockRequest)
       })
 
       test('Should log Webpack manifest not found with tenant.message manifestName assets-manifest.json', () => {
