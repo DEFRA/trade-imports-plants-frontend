@@ -80,6 +80,18 @@ describe('#currentSetId', () => {
   })
 })
 
+describe('#runInRequestContext', () => {
+  it("Should run the method with the signed-in user's id in scope", async () => {
+    const { runInRequestContext } = await freshModule()
+    const { currentUserId } = await import('../../common/helpers/user-id.js')
+    const request = { auth: { credentials: { contactId: 2100010101 } } }
+
+    expect(runInRequestContext(request, PLANTS, currentUserId)).toBe(
+      '2100010101'
+    )
+  })
+})
+
 describe('#currentSetBase', () => {
   it('Should give the active set the mount it registered', async () => {
     const { currentSetBase, registerSetMount, withSetContext } =

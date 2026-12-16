@@ -13,14 +13,18 @@ import {
 import { fulfilmentToNotification } from '../mapper.js'
 import { isRecoverableBackendError } from '../errors.js'
 import { isErrorLogged } from '../../../../../common/helpers/logging/logged-error.js'
+import { withUserId } from '../../../../../common/helpers/user-id.js'
 import { BACKEND_REFUSAL_LOG_MESSAGE } from './http/send.js'
 import {
   ECS_PLATFORM_FIELDS,
+  ecsLine,
   recordEcsLogLines
 } from '../../../../../common/test-helpers/ecs-log-lines.js'
 import { mapStatus, records } from './index.js'
 
 fetchMock.enableMocks()
+
+const SIGNED_IN_USER_ID = '2100010101'
 
 const SCALAR_FIELD_ID = '40a5f607-1829-4c3d-8abc-06d7e8f9a0b2'
 const ITEM_COUNT_ID = '41f60718-192a-4d4e-8bcd-17e8f9a0b1c3'
@@ -174,10 +178,12 @@ describe('real records adapter — canonical fulfilment boundary', () => {
     }
   )
 
-  it('Should log the journey as event.reference, the status as http.response.status_code, and the organisation in tenant.id, when the fulfilment GET returns 403', async () => {
+  it('Should log one warn line with the journey as event.reference, the organisation as tenant.id, the user as user.id and the status as http.response.status_code, when the fulfilment GET returns 403', async () => {
     fetchMock.mockResponse('Forbidden', { status: 403 })
 
-    const loaded = await records.load({ journeyId })
+    const loaded = await withUserId(SIGNED_IN_USER_ID, () =>
+      records.load({ journeyId })
+    )
 
     expect(loaded).toBeUndefined()
     expect(ecsLog.linesBesideExternalCalls()).toEqual([
@@ -186,6 +192,7 @@ describe('real records adapter — canonical fulfilment boundary', () => {
         'log.level': 'warn',
         message: 'Backend refused fulfilment read',
         tenant: { id: '5900001' },
+        user: { id: SIGNED_IN_USER_ID },
         http: { response: { status_code: 403 } },
         event: { reference: journeyId }
       }
@@ -203,7 +210,41 @@ describe('real records adapter — canonical fulfilment boundary', () => {
 })
 
 describe('real records adapter — backend refusals', () => {
-  it('Should log a refused write with its error, and the journey as event.reference, and no other field', async () => {
+  it('Should log the signed-in user as user.id and the organisation as tenant.id on a backend refusal', async () => {
+    fetchMock.mockResponse('Unavailable', {
+      status: 503,
+      statusText: SERVICE_UNAVAILABLE
+    })
+
+    await expect(
+      withUserId(SIGNED_IN_USER_ID, () =>
+        records.replaceFulfilment(journeyId, snapshotOf(), {
+          known: { journeyId, status: DRAFT, concurrencyToken: 0 }
+        })
+      )
+    ).rejects.toThrow()
+
+    expect(ecsLog.linesBesideExternalCalls()).toEqual([
+      ecsLine({
+        level: 'warn',
+        message: BACKEND_REFUSAL_LOG_MESSAGE,
+        fields: {
+          http: { response: { status_code: 503 } },
+          tenant: { id: '5900001' },
+          user: { id: SIGNED_IN_USER_ID },
+          event: { reference: journeyId },
+          error: {
+            type: 'BackendRequestError',
+            message:
+              'plants-backend refused to replace notification: 503 Service Unavailable',
+            stack_trace: expect.stringMatching(/^BackendRequestError: /)
+          }
+        }
+      })
+    ])
+  })
+
+  it('Should log a refused write with its error, the journey as event.reference, the organisation as tenant.id and the status as http.response.status_code', async () => {
     fetchMock.mockResponse('Unavailable', {
       status: 503,
       statusText: SERVICE_UNAVAILABLE
@@ -220,6 +261,8 @@ describe('real records adapter — backend refusals', () => {
         ...ECS_PLATFORM_FIELDS,
         'log.level': 'warn',
         message: BACKEND_REFUSAL_LOG_MESSAGE,
+        http: { response: { status_code: 503 } },
+        tenant: { id: '5900001' },
         event: { reference: journeyId },
         error: {
           type: 'BackendRequestError',
@@ -245,6 +288,8 @@ describe('real records adapter — backend refusals', () => {
         ...ECS_PLATFORM_FIELDS,
         'log.level': 'warn',
         message: BACKEND_REFUSAL_LOG_MESSAGE,
+        http: { response: { status_code: 409 } },
+        tenant: { id: '5900001' },
         error: {
           type: 'BackendRequestError',
           message:
@@ -262,9 +307,9 @@ describe('real records adapter — backend refusals', () => {
       statusText: 'Conflict'
     })
 
-    const surfaced = await records
-      .submit(journeyId, actor)
-      .catch((error) => error)
+    const surfaced = await withUserId(SIGNED_IN_USER_ID, () =>
+      records.submit(journeyId, actor)
+    ).catch((error) => error)
 
     expect(surfaced).toMatchObject({ name: 'BackendRequestError', status: 409 })
     expect(surfaced.code).toBeUndefined()
@@ -277,6 +322,8 @@ describe('real records adapter — backend refusals', () => {
         message: 'Backend refusal code could not be read',
         http: { response: { status_code: 409 } },
         event: { reference: journeyId },
+        tenant: { id: '5900001' },
+        user: { id: SIGNED_IN_USER_ID },
         error: {
           type: 'SyntaxError',
           message: `Unexpected token 'C', "Conflict" is not valid JSON`,
@@ -287,6 +334,9 @@ describe('real records adapter — backend refusals', () => {
         ...ECS_PLATFORM_FIELDS,
         'log.level': 'warn',
         message: BACKEND_REFUSAL_LOG_MESSAGE,
+        http: { response: { status_code: 409 } },
+        tenant: { id: '5900001' },
+        user: { id: SIGNED_IN_USER_ID },
         event: { reference: journeyId },
         error: {
           type: 'BackendRequestError',

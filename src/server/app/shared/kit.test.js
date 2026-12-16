@@ -283,6 +283,7 @@ describe('#recoverableSave', () => {
       expect.objectContaining({
         'log.level': 'warn',
         message: BACKEND_REFUSAL_LOG_MESSAGE,
+        http: { response: { status_code: 503 } },
         event: { reference: 'journey-1' },
         error: expect.objectContaining({
           type: 'BackendRequestError',
