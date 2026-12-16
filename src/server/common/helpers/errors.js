@@ -24,11 +24,10 @@ export function catchAll(request, h) {
   const errorMessage = errorMessageFor(statusCode)
 
   if (statusCode >= statusCodes.internalServerError) {
-    const err = response.data?.cause ?? response
     const [fields, message] = journeyLogArguments(
       {
         journeyId: request.params?.journeyId,
-        err,
+        err: response,
         dataset: response.data?.dataset
       },
       'Request failed'
