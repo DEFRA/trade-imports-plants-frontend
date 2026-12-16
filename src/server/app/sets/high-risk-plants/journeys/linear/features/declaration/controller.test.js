@@ -148,7 +148,10 @@ describe('declaration', () => {
         message: 'Declaration refused',
         fields: {
           event: { reference: id, reason: DECLARATION_REFUSAL.review },
-          tenant: { message: `concurrencyToken ${concurrencyToken}` }
+          tenant: {
+            id: '5900001',
+            message: `concurrencyToken ${concurrencyToken}`
+          }
         }
       })
     ])

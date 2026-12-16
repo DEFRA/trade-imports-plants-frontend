@@ -1,4 +1,5 @@
 import { journeyLogArguments } from '../../../../../../../common/helpers/logging/journey-log-arguments.js'
+import { organisationIdOf } from '../../../../../../../common/helpers/organisation-id.js'
 import { pagePath } from '../../../../../../shared/paths.js'
 import { TEMPLATES } from '../../config.js'
 import * as state from '../../../../../../engine/index.js'
@@ -60,6 +61,7 @@ const refuseDeclaration = (request, h, journey, reason) => {
     ...journeyLogArguments(
       {
         journeyId: journey.journeyId,
+        organisationId: organisationIdOf(request),
         reason,
         concurrencyToken: journey.concurrencyToken
       },
