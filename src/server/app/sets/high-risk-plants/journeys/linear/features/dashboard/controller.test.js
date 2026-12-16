@@ -432,12 +432,12 @@ describe('dashboard banners', () => {
 })
 
 describe.each([
-  ['create POST', createPost, 'list-create', TRAIL_START.dashboard],
-  ['start entry', startGet, 'start', TRAIL_START.ins]
-])('dashboard %s', (_name, openNotification, entry, startPlace) => {
+  ['create POST', createPost, TRAIL_START.dashboard],
+  ['start entry', startGet, TRAIL_START.ins]
+])('dashboard %s', (_name, openNotification, startPlace) => {
   useStubbedHighRiskPlantsJourney()
 
-  it('Should log the new notification, its organisation and the entry once', async () => {
+  it('Should log the new notification, its organisation and where it was started once', async () => {
     const request = journeyRequest()
     const h = stubH(request)
 
@@ -451,7 +451,7 @@ describe.each([
         message: 'New notification opened',
         journeyId: newJourneyId,
         organisationId: authenticatedActor.organisationId,
-        entry
+        startPlace
       })
     )
   })
