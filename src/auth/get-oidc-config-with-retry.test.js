@@ -11,6 +11,7 @@ import { recordEmfDocuments } from '../server/common/test-helpers/emf-documents.
 import {
   ECS_PLATFORM_FIELDS,
   ecsError,
+  ecsLine,
   recordingLogger
 } from '../server/common/test-helpers/ecs-log-lines.js'
 
@@ -22,6 +23,22 @@ const timedOut = () =>
 describe('getOidcConfigWithRetry', () => {
   const failedDiscoveryCall = { ...defraIdDiscoveryCall, failure: 1 }
   const successfulDiscoveryCall = { ...defraIdDiscoveryCall, failure: 0 }
+
+  const discoveryFailureLine = ({ level, message, attempt }) =>
+    ecsLine({
+      level,
+      message,
+      fields: {
+        tenant: { message: `attempt ${attempt}` },
+        url: { full: defraIdDiscoveryUrl },
+        error: ecsError(
+          Object.assign(
+            new Error('Client request error: connect ETIMEDOUT 127.0.0.1:3007'),
+            { code: 'ETIMEDOUT' }
+          )
+        )
+      }
+    })
 
   const {
     failEveryDiscoveryAttempt,
@@ -95,52 +112,28 @@ describe('getOidcConfigWithRetry', () => {
     expect(error.message).toBe('OIDC discovery failed')
     expect(error.cause.code).toBe('ETIMEDOUT')
     expect(isErrorLogged(error)).toBe(true)
-    expect(
-      logger.entries.map(({ 'log.level': level, message, tenant, url }) => [
-        level,
-        message,
-        tenant,
-        url
-      ])
-    ).toEqual([
-      [
-        'warn',
-        'OIDC discovery failed, retrying',
-        { message: 'attempt 1' },
-        { full: defraIdDiscoveryUrl }
-      ],
-      [
-        'warn',
-        'OIDC discovery failed, retrying',
-        { message: 'attempt 2' },
-        { full: defraIdDiscoveryUrl }
-      ],
-      [
-        'warn',
-        'OIDC discovery failed, retrying',
-        { message: 'attempt 3' },
-        { full: defraIdDiscoveryUrl }
-      ],
-      [
-        'error',
-        'OIDC discovery failed',
-        { message: 'attempt 4' },
-        { full: defraIdDiscoveryUrl }
-      ]
+    expect(logger.entries).toEqual([
+      discoveryFailureLine({
+        level: 'warn',
+        message: 'OIDC discovery failed, retrying',
+        attempt: 1
+      }),
+      discoveryFailureLine({
+        level: 'warn',
+        message: 'OIDC discovery failed, retrying',
+        attempt: 2
+      }),
+      discoveryFailureLine({
+        level: 'warn',
+        message: 'OIDC discovery failed, retrying',
+        attempt: 3
+      }),
+      discoveryFailureLine({
+        level: 'error',
+        message: 'OIDC discovery failed',
+        attempt: 4
+      })
     ])
-    expect(logger.entries[3]).toEqual({
-      ...ECS_PLATFORM_FIELDS,
-      'log.level': 'error',
-      message: 'OIDC discovery failed',
-      tenant: { message: 'attempt 4' },
-      url: { full: defraIdDiscoveryUrl },
-      error: ecsError(
-        Object.assign(
-          new Error('Client request error: connect ETIMEDOUT 127.0.0.1:3007'),
-          { code: 'ETIMEDOUT' }
-        )
-      )
-    })
     await vi.waitFor(() =>
       expect(emf.externalCalls()).toEqual(Array(4).fill(failedDiscoveryCall))
     )
