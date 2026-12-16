@@ -156,7 +156,7 @@ export const SAVE_FALLBACK_LOG_MESSAGE =
  *
  * @param {object} request - the request being answered.
  * @param {object} [options] - other keys (ids, the values decided about) are
- * named in `tenant.message`.
+ * named in `tenant.message`, except an `organisationId`, written as `tenant.id`.
  * @param {string} [options.reason] - the named reason, logged as `event.reason`.
  * @param {string} [options.journeyId] - the journey the refusal is about; the
  * route's journey when not given.
