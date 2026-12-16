@@ -20,6 +20,7 @@ import {
   ecsLine,
   recordEcsLogLines
 } from '../../../../../common/test-helpers/ecs-log-lines.js'
+import { TEST_ORGANISATION_ID } from '../../../../../../../test/setup-organisation-context.js'
 import { mapStatus, records } from './index.js'
 
 fetchMock.enableMocks()
@@ -191,7 +192,7 @@ describe('real records adapter — canonical fulfilment boundary', () => {
         ...ECS_PLATFORM_FIELDS,
         'log.level': 'warn',
         message: 'Backend refused fulfilment read',
-        tenant: { id: '5900001' },
+        tenant: { id: TEST_ORGANISATION_ID },
         user: { id: SIGNED_IN_USER_ID },
         http: { response: { status_code: 403 } },
         event: { reference: journeyId }
@@ -230,7 +231,7 @@ describe('real records adapter — backend refusals', () => {
         message: BACKEND_REFUSAL_LOG_MESSAGE,
         fields: {
           http: { response: { status_code: 503 } },
-          tenant: { id: '5900001' },
+          tenant: { id: TEST_ORGANISATION_ID },
           user: { id: SIGNED_IN_USER_ID },
           event: { reference: journeyId },
           error: {
@@ -262,7 +263,7 @@ describe('real records adapter — backend refusals', () => {
         'log.level': 'warn',
         message: BACKEND_REFUSAL_LOG_MESSAGE,
         http: { response: { status_code: 503 } },
-        tenant: { id: '5900001' },
+        tenant: { id: TEST_ORGANISATION_ID },
         event: { reference: journeyId },
         error: {
           type: 'BackendRequestError',
@@ -289,7 +290,7 @@ describe('real records adapter — backend refusals', () => {
         'log.level': 'warn',
         message: BACKEND_REFUSAL_LOG_MESSAGE,
         http: { response: { status_code: 409 } },
-        tenant: { id: '5900001' },
+        tenant: { id: TEST_ORGANISATION_ID },
         error: {
           type: 'BackendRequestError',
           message:
@@ -322,7 +323,7 @@ describe('real records adapter — backend refusals', () => {
         message: 'Backend refusal code could not be read',
         http: { response: { status_code: 409 } },
         event: { reference: journeyId },
-        tenant: { id: '5900001' },
+        tenant: { id: TEST_ORGANISATION_ID },
         user: { id: SIGNED_IN_USER_ID },
         error: {
           type: 'SyntaxError',
@@ -335,7 +336,7 @@ describe('real records adapter — backend refusals', () => {
         'log.level': 'warn',
         message: BACKEND_REFUSAL_LOG_MESSAGE,
         http: { response: { status_code: 409 } },
-        tenant: { id: '5900001' },
+        tenant: { id: TEST_ORGANISATION_ID },
         user: { id: SIGNED_IN_USER_ID },
         event: { reference: journeyId },
         error: {
