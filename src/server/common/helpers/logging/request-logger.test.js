@@ -145,7 +145,7 @@ describe('#requestLogger lines', () => {
         message: 'Request failed',
         url: { path: '/broken' },
         ...ecsRequestFields(),
-        error: ecsError(PAGE_FAILED)
+        error: ecsError(new Error(PAGE_FAILED))
       }
     ])
     expect(ecsLog.lines().at(-1).http.response).toEqual({ status_code: 500 })
@@ -164,7 +164,7 @@ describe('#requestLogger lines', () => {
           request: ecsHttpRequest(),
           response: { status_code: 502 }
         },
-        error: ecsError('Bad gateway')
+        error: ecsError(new Error('Bad gateway'))
       }
     ])
   })

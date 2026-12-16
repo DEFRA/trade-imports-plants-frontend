@@ -25,6 +25,7 @@ import {
   tenantFields
 } from '../../common/helpers/logging/log-fields.js'
 import {
+  ecsError,
   ecsLine,
   recordingLogger
 } from '../../common/test-helpers/ecs-log-lines.js'
@@ -171,15 +172,9 @@ export const saveFallbackLogged = ({ journeyId, err, ...ids }) => ({
     ...eventFields({ journeyId }),
     ...tenantFields(ids),
     ...(err
-      ? { error: errorLogged(err), ...responseStatusFields(err.status) }
+      ? { error: ecsError(err), ...responseStatusFields(err.status) }
       : {})
   }
-})
-
-const errorLogged = (err) => ({
-  type: err.name,
-  message: err.message,
-  stack_trace: expect.stringMatching(new RegExp(`^${err.name}: `))
 })
 
 export const expectOneSaveFallbackLogged = (logger, fallback) =>

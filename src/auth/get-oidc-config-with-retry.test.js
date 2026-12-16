@@ -9,6 +9,7 @@ import {
 import { recordEmfDocuments } from '../server/common/test-helpers/emf-documents.js'
 import {
   ECS_PLATFORM_FIELDS,
+  ecsError,
   recordingLogger
 } from '../server/common/test-helpers/ecs-log-lines.js'
 
@@ -131,12 +132,12 @@ describe('getOidcConfigWithRetry', () => {
       message: 'OIDC discovery failed',
       tenant: { message: 'attempt 4' },
       url: { full: defraIdDiscoveryUrl },
-      error: {
-        type: 'Error',
-        message: 'Client request error: connect ETIMEDOUT 127.0.0.1:3007',
-        code: 'ETIMEDOUT',
-        stack_trace: expect.stringMatching(/^Error: connect ETIMEDOUT/)
-      }
+      error: ecsError(
+        Object.assign(
+          new Error('Client request error: connect ETIMEDOUT 127.0.0.1:3007'),
+          { code: 'ETIMEDOUT' }
+        )
+      )
     })
     await vi.waitFor(() =>
       expect(emf.externalCalls()).toEqual(Array(4).fill(failedDiscoveryCall))
