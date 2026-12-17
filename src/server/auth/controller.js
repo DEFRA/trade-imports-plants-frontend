@@ -8,13 +8,14 @@ import {
   tenantFields,
   userFields
 } from '../common/helpers/logging/log-fields.js'
+import { sessionUserId } from '../common/helpers/user-id.js'
 import { serverWideBase, sharedCopy } from '../app/shared/kit.js'
 
 const UNAUTHORISED_VIEW = 'auth/unauthorised'
 
-const signInIdsFields = ({ crn, organisationId }) => ({
-  ...userFields({ userId: crn }),
-  ...tenantFields({ organisationId })
+const signInIdsFields = (profile) => ({
+  ...userFields({ userId: sessionUserId(profile) }),
+  ...tenantFields({ organisationId: profile.organisationId })
 })
 
 export const authController = {
