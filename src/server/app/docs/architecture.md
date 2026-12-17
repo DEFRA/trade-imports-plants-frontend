@@ -317,6 +317,7 @@ request.logger.info(
   ...journeyLogArguments(
     {
       journeyId: journey.journeyId,
+      organisationId: organisationIdOf(request),
       reason,
       concurrencyToken: journey.concurrencyToken
     },
