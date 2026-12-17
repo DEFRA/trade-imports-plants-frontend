@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  authenticatedCredentials,
   driveHandler,
   expectedJourneyLine,
   expectOneLogged
@@ -122,6 +123,7 @@ export const describePageServedWhenNotAsAsked = ({
           message:
             'Address picker page is past the last page, serving the last page',
           journeyId: result.journeyId,
+          organisationId: authenticatedCredentials.organisationId,
           fieldName,
           requestedPage: pastTheLastPage,
           servedPage: lastPage
@@ -145,6 +147,7 @@ export const describePageServedWhenNotAsAsked = ({
             message:
               'Address picker page is not a page number, serving the first page',
             journeyId: result.journeyId,
+            organisationId: authenticatedCredentials.organisationId,
             fieldName,
             requestedPage: asked,
             servedPage: FIRST_PAGE

@@ -1,4 +1,5 @@
 import { journeyLogArguments } from '../../../../../../../common/helpers/logging/journey-log-arguments.js'
+import { organisationIdOf } from '../../../../../../../common/helpers/organisation-id.js'
 import * as state from '../../../../../../engine/index.js'
 import {
   HTTP_STATUS_BAD_REQUEST,
@@ -25,6 +26,7 @@ const resultsPageToOpen = (request, fieldName, requestedPage) => {
       ...journeyLogArguments(
         {
           journeyId: request.params.journeyId,
+          organisationId: organisationIdOf(request),
           fieldName,
           requestedPage,
           servedPage: FIRST_PAGE
