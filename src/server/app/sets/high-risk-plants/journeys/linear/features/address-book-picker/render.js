@@ -89,7 +89,6 @@ export const renderPicker = async (
       ...journeyLogArguments(
         {
           journeyId: current.journey.journeyId,
-          organisationId: orgId,
           fieldName,
           requestedPage: resultsPage,
           servedPage
