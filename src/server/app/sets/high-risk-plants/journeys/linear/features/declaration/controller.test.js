@@ -7,6 +7,7 @@ import { records as recordsStub } from '../../../../../../services/persistence/r
 import { records as realRecords } from '../../../../../../services/persistence/records/real/index.js'
 import {
   ecsLine,
+  authenticatedCredentials,
   expectedJourneyLine,
   expectNoRefusalLogged,
   fetchMock,
@@ -150,7 +151,7 @@ describe('declaration', () => {
           message: 'Declaration refused',
           journeyId: id,
           reason: DECLARATION_REFUSAL.review,
-          organisationId: '5900001',
+          organisationId: authenticatedCredentials.organisationId,
           concurrencyToken
         })
       )
