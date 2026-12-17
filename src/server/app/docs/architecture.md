@@ -242,9 +242,12 @@ normal next page, a retry or a fallback — logs once through `request.logger`,
 so the line carries the request's trace id. The message is fixed text and the
 context goes in the fields CDP keeps, as the workspace's
 `docs/best-practices/logging.md` maps them: the journey id as `event.reference`
-(written through `eventFields`), the reason as `event.reason`, the organisation
-as `tenant.id`, and every other value the decision turned on in
-`tenant.message`, written `<name> <value>, <name> <value>` by `tenantFields`. A
+(written through `eventFields`), the reason as `event.reason`, and every other
+value the decision turned on in `tenant.message`, written
+`<name> <value>, <name> <value>` by `tenantFields`. A journey line carries the
+organisation as `tenant.id` only where its code passes an `organisationId`:
+"Amendment started", "Confirmation refused", "Declaration refused" and "New
+notification opened". Every other journey line writes no `tenant.id`. A
 records-layer backend refusal ("Backend refused request", "Backend refusal code
 could not be read", "Backend refused fulfilment read") also carries the
 signed-in user as `user.id`, read with the organisation from the request's store
@@ -279,9 +282,8 @@ which the logger's mixin adds from a record of the request the logger logs for
 ([`request-log-fields.js`](../../common/helpers/logging/request-log-fields.js)).
 The mixin adds `trace.id` to any line written while a traced request is
 handled.
-The logger the tests record with runs each line through CDP's log pipeline and
-fails a test whose line is not indexed, loses a field in it or repeats a
-top-level key.
+The logger the tests record with fails the test on a line CDP's log pipeline
+would not keep whole.
 
 `fieldErrors` is an optional map of field key to the message the page shows; it
 fills `errorCodes` (the keys, never the messages). The
