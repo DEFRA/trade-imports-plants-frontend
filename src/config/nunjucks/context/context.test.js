@@ -199,13 +199,17 @@ describe('context and cache', () => {
         await contextImport.context(mockRequest)
       })
 
-      test('Should log Webpack manifest could not be read with tenant.message manifestName assets-manifest.json', () => {
+      test('Should log Webpack manifest could not be read with tenant.message manifestPath', () => {
         expect(logged.lines()).toEqual([
           ecsLine({
             level: 'error',
             message: 'Webpack manifest could not be read',
             fields: {
-              tenant: { message: 'manifestName assets-manifest.json' },
+              tenant: {
+                message: expect.stringMatching(
+                  /^manifestPath \/.+\/\.public\/assets-manifest\.json$/
+                )
+              },
               error: {
                 type: 'SyntaxError',
                 message: expect.any(String),

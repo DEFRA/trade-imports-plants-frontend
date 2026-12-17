@@ -48,7 +48,7 @@ async function context(request) {
       logger.error(
         {
           err,
-          ...tenantFields({ manifestName: path.basename(manifestPath) })
+          ...tenantFields({ manifestPath })
         },
         'Webpack manifest could not be read'
       )
