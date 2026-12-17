@@ -31,10 +31,8 @@ import { records as recordsStub } from '../services/persistence/records/stub/ind
 import { session as sessionStub } from '../services/persistence/session/stub.js'
 import { currentSetId } from '../shared/set-context.js'
 import { pagePath } from '../shared/paths.js'
-import {
-  enterOrganisationIdForTests,
-  organisationIdOf
-} from '../../common/helpers/organisation-id.js'
+import { organisationIdOf } from '../../common/helpers/organisation-id.js'
+import { enterRequestIdsForTests } from '../../common/helpers/request-context.js'
 
 export const authenticatedCredentials = Object.freeze({
   contactId: 2100010101,
@@ -262,7 +260,7 @@ export const journeyRequest = (
       ...overrides.state
     }
   }
-  enterOrganisationIdForTests(organisationIdOf(request))
+  enterRequestIdsForTests({ organisationId: organisationIdOf(request) })
   return request
 }
 

@@ -83,7 +83,8 @@ describe('#currentSetId', () => {
 describe('#runInRequestContext', () => {
   it("Should run the method with the signed-in user's id in scope", async () => {
     const { runInRequestContext } = await freshModule()
-    const { currentUserId } = await import('../../common/helpers/user-id.js')
+    const { currentUserId } =
+      await import('../../common/helpers/request-context.js')
     const request = { auth: { credentials: { contactId: 2100010101 } } }
 
     expect(runInRequestContext(request, PLANTS, currentUserId)).toBe(

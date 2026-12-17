@@ -13,7 +13,7 @@ import {
 import { fulfilmentToNotification } from '../mapper.js'
 import { isRecoverableBackendError } from '../errors.js'
 import { isErrorLogged } from '../../../../../common/helpers/logging/logged-error.js'
-import { withUserId } from '../../../../../common/helpers/user-id.js'
+import { withRequestIds } from '../../../../../common/helpers/request-context.js'
 import { BACKEND_REFUSAL_LOG_MESSAGE } from './http/send.js'
 import {
   ECS_PLATFORM_FIELDS,
@@ -26,6 +26,12 @@ import { mapStatus, records } from './index.js'
 fetchMock.enableMocks()
 
 const SIGNED_IN_USER_ID = '2100010101'
+
+const asSignedInUser = (run) =>
+  withRequestIds(
+    { organisationId: TEST_ORGANISATION_ID, userId: SIGNED_IN_USER_ID },
+    run
+  )
 
 const SCALAR_FIELD_ID = '40a5f607-1829-4c3d-8abc-06d7e8f9a0b2'
 const ITEM_COUNT_ID = '41f60718-192a-4d4e-8bcd-17e8f9a0b1c3'
@@ -182,9 +188,7 @@ describe('real records adapter — canonical fulfilment boundary', () => {
   it('Should log one warn line with the journey as event.reference, the organisation as tenant.id, the user as user.id and the status as http.response.status_code, when the fulfilment GET returns 403', async () => {
     fetchMock.mockResponse('Forbidden', { status: 403 })
 
-    const loaded = await withUserId(SIGNED_IN_USER_ID, () =>
-      records.load({ journeyId })
-    )
+    const loaded = await asSignedInUser(() => records.load({ journeyId }))
 
     expect(loaded).toBeUndefined()
     expect(ecsLog.linesBesideExternalCalls()).toEqual([
@@ -218,7 +222,7 @@ describe('real records adapter — backend refusals', () => {
     })
 
     await expect(
-      withUserId(SIGNED_IN_USER_ID, () =>
+      asSignedInUser(() =>
         records.replaceFulfilment(journeyId, snapshotOf(), {
           known: { journeyId, status: DRAFT, concurrencyToken: 0 }
         })
@@ -308,7 +312,7 @@ describe('real records adapter — backend refusals', () => {
       statusText: 'Conflict'
     })
 
-    const surfaced = await withUserId(SIGNED_IN_USER_ID, () =>
+    const surfaced = await asSignedInUser(() =>
       records.submit(journeyId, actor)
     ).catch((error) => error)
 

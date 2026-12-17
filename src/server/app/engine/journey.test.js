@@ -34,10 +34,8 @@ import {
   journeyRequest,
   recordingH
 } from './test-support.js'
-import {
-  organisationIdOf,
-  withOrganisationId
-} from '../../common/helpers/organisation-id.js'
+import { organisationIdOf } from '../../common/helpers/organisation-id.js'
+import { withRequestIds } from '../../common/helpers/request-context.js'
 import { obligationSet } from '../model/obligations/manifest.js'
 import {
   FLOW_ONLY_KEY,
@@ -412,9 +410,12 @@ describe('#listKnownJourneys against the backend', () => {
       }
     })
 
-    await withOrganisationId(organisationIdOf(request), async () => {
-      await listKnownJourneys(request, { page: 2 })
-    })
+    await withRequestIds(
+      { organisationId: organisationIdOf(request) },
+      async () => {
+        await listKnownJourneys(request, { page: 2 })
+      }
+    )
 
     const [backendRequest] = fetchMock.requests()
     expect(backendRequest.url).toBe(
