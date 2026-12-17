@@ -9,7 +9,6 @@ import {
 } from '../server/common/test-helpers/defra-id-network.js'
 import { recordEmfDocuments } from '../server/common/test-helpers/emf-documents.js'
 import {
-  ECS_PLATFORM_FIELDS,
   ecsError,
   ecsLine,
   cdpCheckedRecordingLogger
@@ -80,19 +79,11 @@ describe('getOidcConfigWithRetry', () => {
 
     await expect(result).resolves.toEqual(defraIdDiscoveryDocument)
     expect(logger.entries).toEqual([
-      {
-        ...ECS_PLATFORM_FIELDS,
-        'log.level': 'warn',
+      discoveryFailureLine({
+        level: 'warn',
         message: 'OIDC discovery failed, retrying',
-        tenant: { message: 'attempt 1' },
-        url: { full: defraIdDiscoveryUrl },
-        error: {
-          type: 'Error',
-          message: 'Client request error: connect ETIMEDOUT 127.0.0.1:3007',
-          code: 'ETIMEDOUT',
-          stack_trace: expect.stringMatching(/^Error: connect ETIMEDOUT/)
-        }
-      }
+        attempt: 1
+      })
     ])
     await vi.waitFor(() =>
       expect(emf.externalCalls()).toEqual([
