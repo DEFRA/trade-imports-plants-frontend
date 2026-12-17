@@ -393,7 +393,7 @@ set-up in the test file:
     before each test, and resets the mocks and config after each test;
     `useStubbedJourney` and `useBackendRecords` go on sibling describes, never
     nested
-  - `journeyRequest`, `stubH`, `recordingH` and `recordingLogger` build the
+  - `journeyRequest`, `stubH`, `recordingH` and `cdpCheckedRecordingLogger` build the
     request, toolkit and logger
   - the logger keeps each line as the ECS JSON CDP receives, and fails the test
     on a line CDP's log pipeline would not keep whole; `expectOneLogged`,

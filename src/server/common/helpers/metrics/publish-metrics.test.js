@@ -11,11 +11,11 @@ import {
 } from '../../test-helpers/emf-documents.js'
 import {
   ECS_PLATFORM_FIELDS,
-  recordEcsLogLines
+  recordCdpCheckedLines
 } from '../../test-helpers/ecs-log-lines.js'
 
 describe('publish metrics', () => {
-  const ecsLog = recordEcsLogLines()
+  const ecsLog = recordCdpCheckedLines()
   const emf = recordEmfDocuments()
 
   const failEveryFlush = () => {

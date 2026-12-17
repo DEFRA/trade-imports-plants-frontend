@@ -12,7 +12,7 @@ import {
   ECS_PLATFORM_FIELDS,
   ecsError,
   ecsLine,
-  recordingLogger
+  cdpCheckedRecordingLogger
 } from '../server/common/test-helpers/ecs-log-lines.js'
 
 const timedOut = () =>
@@ -51,7 +51,7 @@ describe('getOidcConfigWithRetry', () => {
 
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
-    logger = recordingLogger()
+    logger = cdpCheckedRecordingLogger()
   })
 
   afterEach(() => {

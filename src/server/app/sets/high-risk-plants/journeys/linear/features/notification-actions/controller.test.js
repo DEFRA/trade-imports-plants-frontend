@@ -19,7 +19,7 @@ import {
   useBackendRecords
 } from '../../../../../../engine/test-support.js'
 import { createLogger } from '../../../../../../../common/helpers/logging/logger.js'
-import { recordEcsLogLines } from '../../../../../../../common/test-helpers/ecs-log-lines.js'
+import { recordCdpCheckedLines } from '../../../../../../../common/test-helpers/ecs-log-lines.js'
 import { useStubbedHighRiskPlantsJourney } from '../../test-support.js'
 import { routes } from './controller.js'
 
@@ -116,7 +116,7 @@ describe('copy notification action', () => {
   })
 
   describe('against the backend', () => {
-    const ecsLog = recordEcsLogLines()
+    const ecsLog = recordCdpCheckedLines()
     useBackendRecords(SET_ID)
 
     it('Should re-render the notification view at 500 after a recoverable backend failure', async () => {

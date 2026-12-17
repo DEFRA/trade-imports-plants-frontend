@@ -5,7 +5,7 @@ import {
 import { vi } from 'vitest'
 import {
   ecsLine,
-  recordEcsLogLines
+  recordCdpCheckedLines
 } from '../../../server/common/test-helpers/ecs-log-lines.js'
 import { useInsFrontendBaseUrl } from '../../../server/common/test-helpers/use-ins-frontend-base-url.js'
 
@@ -186,7 +186,7 @@ describe('context and cache', () => {
     })
 
     describe('When webpack manifest file read fails', () => {
-      const logged = recordEcsLogLines({ resetModules: true })
+      const logged = recordCdpCheckedLines({ resetModules: 'beforeAll' })
       let contextImport
 
       beforeAll(async () => {

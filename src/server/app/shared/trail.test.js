@@ -9,7 +9,7 @@ import {
 } from '../engine/test-support.js'
 import { dashboardPath, hubPath, pagePath } from './paths.js'
 import { createLogger } from '../../common/helpers/logging/logger.js'
-import { recordEcsLogLines } from '../../common/test-helpers/ecs-log-lines.js'
+import { recordCdpCheckedLines } from '../../common/test-helpers/ecs-log-lines.js'
 import {
   carryTrail,
   LONGEST_TRAIL,
@@ -175,7 +175,7 @@ describe('the trail of places the trader came from', () => {
     )
 
     describe('through the service logger', () => {
-      const ecsLog = recordEcsLogLines()
+      const ecsLog = recordCdpCheckedLines()
 
       it('Should write the whole ECS line for a trail the journey does not have', () => {
         const request = trailRequest(UNKNOWN_PLACE, { logger: createLogger() })

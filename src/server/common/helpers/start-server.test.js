@@ -18,7 +18,7 @@ import { restoreConfigAfterEach } from '../test-helpers/restore-config-after-eac
 import {
   ECS_PLATFORM_FIELDS,
   ecsLine,
-  recordEcsLogLines
+  recordCdpCheckedLines
 } from '../test-helpers/ecs-log-lines.js'
 
 vi.mock('../../../auth/get-oidc-config.js', () => ({
@@ -80,7 +80,7 @@ describe('#startServer', () => {
   })
 
   describe('When no HTTP proxy is configured', () => {
-    const ecsLog = recordEcsLogLines()
+    const ecsLog = recordCdpCheckedLines()
     restoreConfigAfterEach(['httpProxy'])
 
     test('logs once that the retrying keep-alive agent is installed', async () => {
@@ -100,7 +100,7 @@ describe('#startServer', () => {
   })
 
   describe('When the start is logged', () => {
-    const ecsLog = recordEcsLogLines()
+    const ecsLog = recordCdpCheckedLines()
     restoreConfigAfterEach(['port'])
 
     test('Should log one start line with the port it listens on in tenant.message', async () => {
@@ -129,7 +129,7 @@ describe('#startServer', () => {
   })
 
   describe('When the server stops', () => {
-    const ecsLog = recordEcsLogLines()
+    const ecsLog = recordCdpCheckedLines()
 
     test('writes one whole schema-clean line saying so', async () => {
       const server = await startServer()
@@ -146,7 +146,7 @@ describe('#startServer', () => {
   })
 
   describe('When an HTTP proxy is configured', () => {
-    const ecsLog = recordEcsLogLines()
+    const ecsLog = recordCdpCheckedLines()
     restoreConfigAfterEach(['httpProxy'])
 
     let originalAgent

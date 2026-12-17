@@ -34,7 +34,7 @@ import {
   refusedAnswer,
   useDependencyAnswers
 } from '../../common/test-helpers/dependency-answers.js'
-import { recordEcsLogLines } from '../../common/test-helpers/ecs-log-lines.js'
+import { recordCdpCheckedLines } from '../../common/test-helpers/ecs-log-lines.js'
 
 describe('#base — the section caption the installed journey names', () => {
   it('Should carry the caption of a page the journey captions', () => {
@@ -143,7 +143,7 @@ describe('#pageRoutes — a save refused as stale', () => {
     { slug: 'origin' },
     { get: () => null, post: staleSave }
   ).find((route) => route.method === 'POST')
-  const ecsLog = recordEcsLogLines()
+  const ecsLog = recordCdpCheckedLines()
 
   it('Should log the journey id and posted token, then redirect back to the page with staleAction', async () => {
     const request = journeyRequest('journey-1', {
@@ -179,7 +179,7 @@ describe('#pageRoutes — a save refused as stale', () => {
 describe('#recoverableSave', () => {
   const fallbackResponse = { fallback: true }
   const fallback = () => fallbackResponse
-  const ecsLog = recordEcsLogLines()
+  const ecsLog = recordCdpCheckedLines()
   const answerWith = useDependencyAnswers()
 
   it('Should return the value of a save that succeeds and log nothing', async () => {
@@ -330,7 +330,7 @@ describe('#recoverableSave', () => {
 })
 
 describe('#logRefusal', () => {
-  const ecsLog = recordEcsLogLines()
+  const ecsLog = recordCdpCheckedLines()
 
   it('Should write the whole ECS line through the service logger', () => {
     const request = journeyRequest('journey-1', { logger: createLogger() })

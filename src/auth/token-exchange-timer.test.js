@@ -8,7 +8,7 @@ import {
 import { defraIdTokenExchangeCall } from '../server/common/test-helpers/defra-id-network.js'
 import {
   expectedExternalCallLine,
-  recordEcsLogLines
+  recordCdpCheckedLines
 } from '../server/common/test-helpers/ecs-log-lines.js'
 import { recordEmfDocuments } from '../server/common/test-helpers/emf-documents.js'
 
@@ -16,7 +16,7 @@ describe('token exchange timer', () => {
   const tokenEndpoint = 'https://idp.example.com/token'
 
   const emf = recordEmfDocuments()
-  const ecsLog = recordEcsLogLines()
+  const ecsLog = recordCdpCheckedLines()
 
   const recordExchangeTaking = (durationMs, { isAuthenticated }) => {
     const startedAt = 1000

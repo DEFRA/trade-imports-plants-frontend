@@ -15,12 +15,12 @@ import {
 import { arrivalStatusPage } from '../features/arrival-status/page.js'
 import { originPage } from '../features/origin/page.js'
 import { createLogger } from '../../../../../../common/helpers/logging/logger.js'
-import { recordEcsLogLines } from '../../../../../../common/test-helpers/ecs-log-lines.js'
+import { recordCdpCheckedLines } from '../../../../../../common/test-helpers/ecs-log-lines.js'
 
 const JOURNEY_ID = 'HRP-0001'
 
 describe('#nextTarget — Save and continue when a required earlier answer is missing', () => {
-  const ecsLog = recordEcsLogLines()
+  const ecsLog = recordCdpCheckedLines()
   beforeAll(() => installHighRiskPlantsJourney())
 
   it('Should land on the commodity type page with the page saved on the trail, logging the unopened page', () => {

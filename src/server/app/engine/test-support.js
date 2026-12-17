@@ -24,7 +24,7 @@ import { JOURNEY_ACTION_REFUSED_MESSAGE } from './journey.js'
 import {
   ecsError,
   ecsLine,
-  recordingLogger
+  cdpCheckedRecordingLogger
 } from '../../common/test-helpers/ecs-log-lines.js'
 import { records as recordsReal } from '../services/persistence/records/real/index.js'
 import { records as recordsStub } from '../services/persistence/records/stub/index.js'
@@ -52,7 +52,9 @@ export const authenticatedActor = Object.freeze({
 })
 
 export const registerTestRequestLogger = (server) => {
-  server.decorate('request', 'logger', () => recordingLogger(), { apply: true })
+  server.decorate('request', 'logger', () => cdpCheckedRecordingLogger(), {
+    apply: true
+  })
 }
 
 export const registerTestSessionAuth = (server) => {
@@ -135,7 +137,7 @@ export const stubH = (request, { writesStateToRequest = false } = {}) => {
   }
 }
 
-export { ecsLine, recordingLogger }
+export { ecsLine, cdpCheckedRecordingLogger }
 
 export const expectOneLogged = (logger, logged) =>
   expect(logger.entries).toEqual([ecsLine(logged)])
@@ -247,7 +249,7 @@ export const journeyRequest = (
     payload: {},
     query: {},
     headers: {},
-    logger: recordingLogger(),
+    logger: cdpCheckedRecordingLogger(),
     auth: {
       isAuthenticated: true,
       credentials: authenticatedCredentials

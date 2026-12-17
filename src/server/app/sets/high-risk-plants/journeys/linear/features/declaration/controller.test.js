@@ -21,7 +21,7 @@ import {
 import { lateNotificationIndicator } from '../../../../obligations/index.js'
 import { SYSTEM_POPULATED } from '../../../../../../bridge/obligation-source.js'
 import { createLogger } from '../../../../../../../common/helpers/logging/logger.js'
-import { recordEcsLogLines } from '../../../../../../../common/test-helpers/ecs-log-lines.js'
+import { recordCdpCheckedLines } from '../../../../../../../common/test-helpers/ecs-log-lines.js'
 import { copy } from './copy/copy.en.js'
 import { DECLARATION_REFUSAL, routes, meta } from './controller.js'
 
@@ -41,7 +41,7 @@ const setup = async (seed = COMPLETE_NOTIFICATION) => {
 }
 
 describe('declaration', () => {
-  const ecsLog = recordEcsLogLines()
+  const ecsLog = recordCdpCheckedLines()
   useStubbedHighRiskPlantsJourney()
   resetMocksAndConfigAfterTests()
 

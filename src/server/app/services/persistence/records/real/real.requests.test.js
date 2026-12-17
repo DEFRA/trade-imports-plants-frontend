@@ -18,7 +18,7 @@ import { BACKEND_REFUSAL_LOG_MESSAGE } from './http/send.js'
 import {
   ECS_PLATFORM_FIELDS,
   ecsLine,
-  recordEcsLogLines
+  recordCdpCheckedLines
 } from '../../../../../common/test-helpers/ecs-log-lines.js'
 import { TEST_ORGANISATION_ID } from '../../../../../../../test/setup-organisation-context.js'
 import { mapStatus, records } from './index.js'
@@ -68,7 +68,7 @@ const jsonOf = (request) => request.clone().json()
 
 const SERVICE_UNAVAILABLE = 'Service Unavailable'
 
-const ecsLog = recordEcsLogLines()
+const ecsLog = recordCdpCheckedLines()
 
 beforeEach(() => {
   fetchMock.resetMocks()
