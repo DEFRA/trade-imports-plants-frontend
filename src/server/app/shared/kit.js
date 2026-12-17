@@ -313,7 +313,8 @@ export const base = (
  * @param {() => Promise<*>} saveThunk - makes the save.
  * @param {() => *} onRecoverableFailure - builds the response for a
  * recoverable backend failure.
- * @param {object} [ids] - ids to log beside the journey id.
+ * @param {object} [ids] - named in `tenant.message`, except an
+ * `organisationId`, written as `tenant.id`.
  * @returns {Promise<{value: *}|{failure: *}>} the save's value, or the
  * fallback's response as `failure`.
  */
