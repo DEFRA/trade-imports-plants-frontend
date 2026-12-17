@@ -215,7 +215,7 @@ describe('real records adapter — canonical fulfilment boundary', () => {
 })
 
 describe('real records adapter — backend refusals', () => {
-  it('Should log the signed-in user as user.id and the organisation as tenant.id on a backend refusal', async () => {
+  it('Should log a refused write with its error, the journey as event.reference, the organisation as tenant.id, the signed-in user as user.id and the status as http.response.status_code', async () => {
     fetchMock.mockResponse('Unavailable', {
       status: 503,
       statusText: SERVICE_UNAVAILABLE
@@ -246,36 +246,6 @@ describe('real records adapter — backend refusals', () => {
           }
         }
       })
-    ])
-  })
-
-  it('Should log a refused write with its error, the journey as event.reference, the organisation as tenant.id and the status as http.response.status_code', async () => {
-    fetchMock.mockResponse('Unavailable', {
-      status: 503,
-      statusText: SERVICE_UNAVAILABLE
-    })
-
-    await expect(
-      records.replaceFulfilment(journeyId, snapshotOf(), {
-        known: { journeyId, status: DRAFT, concurrencyToken: 0 }
-      })
-    ).rejects.toThrow()
-
-    expect(ecsLog.linesBesideExternalCalls()).toEqual([
-      {
-        ...ECS_PLATFORM_FIELDS,
-        'log.level': 'warn',
-        message: BACKEND_REFUSAL_LOG_MESSAGE,
-        http: { response: { status_code: 503 } },
-        tenant: { id: TEST_ORGANISATION_ID },
-        event: { reference: journeyId },
-        error: {
-          type: 'BackendRequestError',
-          message:
-            'plants-backend refused to replace notification: 503 Service Unavailable',
-          stack_trace: expect.stringMatching(/^BackendRequestError: /)
-        }
-      }
     ])
   })
 
