@@ -30,12 +30,12 @@ describe('getOidcConfigWithRetry', () => {
       fields: {
         tenant: { message: `attempt ${attempt}` },
         url: { full: defraIdDiscoveryUrl },
-        error: ecsError(
-          Object.assign(
-            new Error('Client request error: connect ETIMEDOUT 127.0.0.1:3007'),
-            { code: 'ETIMEDOUT' }
-          )
-        )
+        error: {
+          ...ecsError(
+            new Error('Client request error: connect ETIMEDOUT 127.0.0.1:3007')
+          ),
+          code: 'ETIMEDOUT'
+        }
       }
     })
 

@@ -38,8 +38,13 @@ describe('withRequestIds', () => {
   })
 
   it('Should hold only the ids it is given', () => {
+    enterRequestIdsForTests({
+      organisationId: 'outer-org',
+      userId: 'outer-user'
+    })
+
     expect(
-      withRequestIds({ organisationId: ORGANISATION_ID }, currentUserId)
-    ).toBeUndefined()
+      withRequestIds({ organisationId: ORGANISATION_ID }, heldIds)
+    ).toEqual({ organisationId: ORGANISATION_ID })
   })
 })

@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 
 import {
   ecsLine,
-  expectedJourneyLine,
+  journeyLineLogged,
   journeyRequest
 } from '../../../../../engine/test-support.js'
 import { nextTarget, withTrail } from '../../../../../shared/kit.js'
@@ -39,7 +39,7 @@ describe('#nextTarget — Save and continue when a required earlier answer is mi
     )
     expect(ecsLog.linesAtLevel('info')).toEqual([
       ecsLine(
-        expectedJourneyLine({
+        journeyLineLogged({
           level: 'info',
           message:
             'Save and continue opened the page that asks for a missing earlier answer',

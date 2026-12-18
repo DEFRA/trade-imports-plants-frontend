@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   driveHandler,
-  expectedJourneyLine,
+  journeyLineLogged,
   expectOneLogged
 } from '../../../../../../engine/test-support.js'
 import { offeredForRole } from '../../../../../../services/address-book/index.js'
@@ -117,7 +117,7 @@ export const describePageServedWhenNotAsAsked = ({
       expect(result.view.context.picker.page).toBe(lastPage)
       expectOneLogged(
         result.logger,
-        expectedJourneyLine({
+        journeyLineLogged({
           level: 'info',
           message:
             'Address picker page is past the last page, serving the last page',
@@ -140,7 +140,7 @@ export const describePageServedWhenNotAsAsked = ({
         expect(result.view.context.picker.page).toBe(FIRST_PAGE)
         expectOneLogged(
           result.logger,
-          expectedJourneyLine({
+          journeyLineLogged({
             level: 'info',
             message:
               'Address picker page is not a page number, serving the first page',

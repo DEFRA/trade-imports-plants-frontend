@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   ecsLine,
-  expectedJourneyLine,
+  journeyLineLogged,
   expectOneLogged,
   journeyRequest,
   trailRequestOf
@@ -100,7 +100,7 @@ describe('the trail of places the trader came from', () => {
       expect(carryTrail(request, HREF)).toBe(HREF)
       expectOneLogged(
         request.logger,
-        expectedJourneyLine({
+        journeyLineLogged({
           level: 'warn',
           message: UNRECOGNISED_TRAIL_MESSAGE,
           journeyId: 'j-1',
@@ -163,7 +163,7 @@ describe('the trail of places the trader came from', () => {
         )
         expectOneLogged(
           request.logger,
-          expectedJourneyLine({
+          journeyLineLogged({
             level: 'warn',
             message: UNRECOGNISED_TRAIL_MESSAGE,
             journeyId: 'j-1',
@@ -184,7 +184,7 @@ describe('the trail of places the trader came from', () => {
 
         expect(ecsLog.linesAtLevel('warn')).toEqual([
           ecsLine(
-            expectedJourneyLine({
+            journeyLineLogged({
               level: 'warn',
               message: UNRECOGNISED_TRAIL_MESSAGE,
               journeyId: 'j-1',
@@ -252,7 +252,7 @@ describe('#readReturnMarker — the page a request says it came from', () => {
     expect(readReturnMarker(request, allowedSlugs)).toEqual({})
     expectOneLogged(
       request.logger,
-      expectedJourneyLine({
+      journeyLineLogged({
         level: 'warn',
         message: REFUSED_MARKER_MESSAGE,
         journeyId: 'j-1',

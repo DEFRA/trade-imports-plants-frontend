@@ -15,7 +15,7 @@ import {
 import { store } from '../../../../../../engine/store.js'
 import {
   authenticatedCredentials,
-  expectedJourneyLine,
+  journeyLineLogged,
   expectOneLogged,
   expectOneSaveFallbackLogged,
   journeyRequest,
@@ -79,7 +79,7 @@ describe('amend routes', () => {
 
     expectOneLogged(
       request.logger,
-      expectedJourneyLine({
+      journeyLineLogged({
         level: 'info',
         message: 'Amendment started',
         journeyId,

@@ -396,9 +396,16 @@ set-up in the test file:
   - `journeyRequest`, `stubH`, `recordingH` and `cdpCheckedRecordingLogger` build the
     request, toolkit and logger
   - the logger keeps each line as the ECS JSON CDP receives, and fails the test
-    on a line CDP's log pipeline would not keep whole; `expectOneLogged`,
-    `ecsLine`,
-    `refusalLogged` and `saveFallbackLogged` assert or build a whole line
+    on a line CDP's log pipeline would not keep whole; `ecsLine` builds the
+    whole expected line from a `{ level, message, fields }` description;
+    `journeyLineLogged` builds the description of any journey line from its
+    level, message, journey id, reason, organisation id, error and status code,
+    with every other value named in `tenant.message`; `expectOneLogged` asserts
+    the logger holds exactly the line a description gives; `refusalLogged` and
+    `saveFallbackLogged` build the refusal and save fallback descriptions,
+    which `expectOneRefusalLogged` and `expectOneSaveFallbackLogged` assert. A
+    builder ending `Logged` returns a description; one ending `Line` returns a
+    whole line
   - `stubH(request, { writesStateToRequest: true })` writes each cookie it is
     given onto `request.state`
   - `requestAsSessionHoldingNoJourney` runs a GET and a POST handler as a

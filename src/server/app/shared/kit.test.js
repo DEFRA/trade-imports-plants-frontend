@@ -8,7 +8,7 @@ import {
 import { AMEND, DRAFT } from '../engine/index.js'
 import {
   ecsLine,
-  expectedJourneyLine,
+  journeyLineLogged,
   refusalLogged,
   saveFallbackLogged,
   expectOneRefusalLogged,
@@ -163,7 +163,7 @@ describe('#pageRoutes — a save refused as stale', () => {
     })
     expect(ecsLog.lines()).toEqual([
       ecsLine(
-        expectedJourneyLine({
+        journeyLineLogged({
           level: 'info',
           message:
             'Save refused: the notification changed since the page was shown',

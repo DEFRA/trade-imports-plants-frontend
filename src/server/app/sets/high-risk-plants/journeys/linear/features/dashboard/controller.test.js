@@ -22,7 +22,7 @@ import {
 } from '../../../../../../shared/kit.js'
 import {
   authenticatedActor,
-  expectedJourneyLine,
+  journeyLineLogged,
   expectOneLogged,
   journeyRequest,
   stubH,
@@ -446,7 +446,7 @@ describe.each([
     const newJourneyId = h.cookies[knownJourneysCookie()].at(-1)
     expectOneLogged(
       request.logger,
-      expectedJourneyLine({
+      journeyLineLogged({
         level: 'info',
         message: 'New notification opened',
         journeyId: newJourneyId,

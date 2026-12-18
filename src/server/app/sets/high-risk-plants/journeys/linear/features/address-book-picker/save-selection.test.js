@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 
 import {
   addressBookAnswering,
-  expectedJourneyLine,
+  journeyLineLogged,
   expectOneLogged,
   expectOneRefusalLogged,
   journeyRequest,
@@ -43,7 +43,7 @@ describe('#resolveSelectionOnSave', () => {
     expect(selection).toEqual({ outcome: SELECTION.nothingChosen })
     expectOneLogged(
       request.logger,
-      expectedJourneyLine({
+      journeyLineLogged({
         level: 'info',
         message:
           'Address picker saved with no address chosen, nothing committed',

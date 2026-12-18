@@ -5,7 +5,7 @@ import {
   driveHandler,
   expectBackLinkIsPath,
   expectNoRefusalLogged,
-  expectedJourneyLine,
+  journeyLineLogged,
   expectOneLogged,
   expectOneSaveFallbackLogged,
   postHandlerOf,
@@ -363,7 +363,7 @@ describe('POST commodity-type — changing the type of a consignment with lines'
 
     expectOneLogged(
       result.logger,
-      expectedJourneyLine({
+      journeyLineLogged({
         level: 'info',
         message: 'Commodity lines removed by a commodity type change',
         journeyId: result.journeyId,

@@ -8,7 +8,7 @@ import { records as realRecords } from '../../../../../../services/persistence/r
 import {
   ecsLine,
   authenticatedCredentials,
-  expectedJourneyLine,
+  journeyLineLogged,
   expectNoRefusalLogged,
   fetchMock,
   journeyRequest,
@@ -146,7 +146,7 @@ describe('declaration', () => {
     expect(status).toBe(state.DRAFT)
     expect(ecsLog.linesAtLevel('info')).toEqual([
       ecsLine(
-        expectedJourneyLine({
+        journeyLineLogged({
           level: 'info',
           message: 'Declaration refused',
           journeyId: id,

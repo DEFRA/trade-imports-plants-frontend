@@ -140,7 +140,7 @@ export { ecsLine, cdpCheckedRecordingLogger }
 export const expectOneLogged = (logger, logged) =>
   expect(logger.entries).toEqual([ecsLine(logged)])
 
-export const expectedJourneyLine = ({
+export const journeyLineLogged = ({
   level,
   message,
   journeyId,
@@ -170,7 +170,7 @@ export const expectedJourneyLine = ({
 }
 
 export const journeyActionRefusedLogged = (refusal) =>
-  expectedJourneyLine({
+  journeyLineLogged({
     level: 'info',
     message: JOURNEY_ACTION_REFUSED_MESSAGE,
     ...refusal
@@ -185,7 +185,7 @@ export const refusalLogged = ({
   errorCodes = [],
   ...details
 }) =>
-  expectedJourneyLine({
+  journeyLineLogged({
     level: 'info',
     message: REFUSAL_LOG_MESSAGE,
     journeyId,
@@ -203,7 +203,7 @@ export const expectOneRefusalLogged = (logger, refusal) =>
   expectOneLogged(logger, refusalLogged(refusal))
 
 export const saveFallbackLogged = ({ journeyId, err, ...ids }) =>
-  expectedJourneyLine({
+  journeyLineLogged({
     level: 'warn',
     message: SAVE_FALLBACK_LOG_MESSAGE,
     journeyId,

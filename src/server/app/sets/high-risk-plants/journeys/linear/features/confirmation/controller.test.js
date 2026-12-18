@@ -7,7 +7,7 @@ import { records as recordsStub } from '../../../../../../services/persistence/r
 import {
   authenticatedCredentials,
   driveHandler,
-  expectedJourneyLine,
+  journeyLineLogged,
   expectOneLogged,
   journeyRequest,
   stubH
@@ -159,7 +159,7 @@ describe('confirmation', () => {
       })
       expectOneLogged(
         logger,
-        expectedJourneyLine({
+        journeyLineLogged({
           level: 'info',
           message: 'Confirmation refused',
           journeyId,
