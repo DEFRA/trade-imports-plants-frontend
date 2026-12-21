@@ -132,12 +132,11 @@
     "webpack-cli": "7.3.3"
   },
   "overrides": {
-    "tmp": "0.2.7",
     "get-uri": {
       "basic-ftp": "^6.2.1"
     },
     "hapi-pulse": {
-      "joi": "18.3.1"
+      "joi": "$joi"
     },
     "blankie": {
       "@hapi/joi": "npm:joi@17.13.9"
