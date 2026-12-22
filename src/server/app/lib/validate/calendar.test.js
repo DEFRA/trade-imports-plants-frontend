@@ -106,7 +106,6 @@ describe('#formatCalendarDate', () => {
 
 describe('#formatMomentAsDay', () => {
   it('renders the UK day it happened, not the UTC one', () => {
-    // 23:35 UTC on the 10th is 00:35 on the 11th in London during BST.
     expect(formatMomentAsDay(SUBMITTED_MOMENT)).toBe(SUBMITTED_DISPLAY)
   })
 
@@ -139,7 +138,6 @@ describe('#startOfUtcDay', () => {
 
 describe('#startOfDayInZone', () => {
   it('takes the London day, not the UTC one, in the hour they disagree', () => {
-    // 00:30 on 12 August in London is still 23:30 on the 11th in UTC.
     expect(startOfDayInZone(new Date('2026-08-11T23:30:00Z'), UK_ZONE)).toEqual(
       utc(2026, 8, 12)
     )
