@@ -35,6 +35,23 @@ are the URLs production serves. `installFixture()` is idempotent: the global
 set-up calls it, and a test that reconfigures a port calls it again to put the
 fixture back.
 
+## Redis cluster with TLS
+
+`npm run test:redis-cluster` takes the session path only CDP takes: a Redis
+Cluster client with TLS. It starts a three-node Redis cluster that accepts only
+TLS in Testcontainers, trusted only through a self-signed certificate passed in
+a `TRUSTSTORE_` variable to `@defra/hapi-secure-context`, then writes a session
+too large for the cookie and reads it back through the server `createServer`
+builds. It needs Docker and `openssl`, and host ports 6379 to 6381 free (the
+workspace stack publishes its Redis on 6379, so stop the stack first),
+because each node announces its own port to the client. CI runs it in Run Pull
+Request Checks; the default `npm test` skips it.
+
+The test containers start from the images in
+[`test-helpers/containers/`](../../common/test-helpers/containers/), one
+Dockerfile per image, which Dependabot moves. No test writes an image tag as a
+string.
+
 ## Proving a date does not depend on the time zone
 
 The unit suite runs under `TZ=UTC` (the `test`, `test:high-risk-plants` and
