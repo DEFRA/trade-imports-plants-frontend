@@ -6,6 +6,10 @@ import {
   cdpCheckedRecordingLogger
 } from '../server/common/test-helpers/ecs-log-lines.js'
 import {
+  answerWithUrl,
+  closeServer
+} from '../server/common/test-helpers/local-servers.js'
+import {
   createRetryingKeepAliveAgent,
   useRetryingKeepAliveAgentForWreck
 } from './wreck-agent.js'
@@ -17,18 +21,12 @@ const listen = async (server, port = 0) => {
   return server.address().port
 }
 
-const close = (server) => new Promise((resolve) => server.close(resolve))
-
-const answeringWithUrl = () =>
-  createServer((request, response) => {
-    response.writeHead(200, { 'content-type': 'application/json' })
-    response.end(JSON.stringify({ url: request.url }))
-  })
+const answeringWithUrl = () => createServer(answerWithUrl)
 
 const portNobodyListensOn = async () => {
   const server = createServer()
   const port = await listen(server)
-  await close(server)
+  await closeServer(server)
   return port
 }
 
@@ -66,7 +64,7 @@ describe('createRetryingKeepAliveAgent over a real connection', () => {
       })
     } finally {
       agent.destroy()
-      await close(server)
+      await closeServer(server)
     }
   })
 
@@ -112,7 +110,7 @@ describe('createRetryingKeepAliveAgent over a real connection', () => {
       expect(connections).toBe(1)
     } finally {
       agent.destroy()
-      await close(server)
+      await closeServer(server)
     }
   })
 })
@@ -140,7 +138,7 @@ describe('useRetryingKeepAliveAgentForWreck', () => {
 
       expect(connections).toBe(1)
     } finally {
-      await close(server)
+      await closeServer(server)
     }
   })
 })

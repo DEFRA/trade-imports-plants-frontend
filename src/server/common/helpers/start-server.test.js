@@ -1,5 +1,6 @@
 import { getDefaultAutoSelectFamilyAttemptTimeout } from 'node:net'
 import Wreck from '@hapi/wreck'
+import { getGlobalDispatcher, setGlobalDispatcher } from 'undici'
 
 import {
   beforeAll,
@@ -47,6 +48,7 @@ const SERVER_STARTED_MESSAGE = 'Server started successfully'
 const SERVER_STOPPED_MESSAGE = 'Server stopped'
 const WRECK_AGENT_MESSAGE =
   'Wreck plain-HTTP calls use the retrying keep-alive agent'
+const PROXY_MESSAGE = 'Outbound fetch and Wreck calls use the HTTP proxy'
 
 describe('#startServer', () => {
   describe('When server starts', () => {
@@ -149,40 +151,30 @@ describe('#startServer', () => {
     const ecsLog = recordCdpCheckedLines()
     restoreConfigAfterEach(['httpProxy'])
 
-    let originalAgent
+    const originalDispatcher = getGlobalDispatcher()
+    const originalWreckAgents = { ...Wreck.agents }
     let server
 
     beforeEach(() => {
-      originalAgent = Wreck.agents.http
       config.set('httpProxy', 'http://proxy.test:3128')
     })
 
     afterEach(async () => {
       await server?.stop({ timeout: 0 })
-      Wreck.agents.http = originalAgent
+      setGlobalDispatcher(originalDispatcher)
+      Object.assign(Wreck.agents, originalWreckAgents)
     })
 
-    test('leaves Wreck on its own agent', async () => {
-      const wrecksOwnAgent = Wreck.agents.http
-
+    test('logs once that outbound calls use the proxy, without the proxy URL, and not the retrying agent line', async () => {
       server = await startServer()
 
-      expect(Wreck.agents.http).toBe(wrecksOwnAgent)
-    })
-
-    test('logs once that Wreck keeps its own agent, without the proxy URL', async () => {
-      server = await startServer()
-
-      const lines = ecsLog.linesWithMessage(
-        'HTTP proxy configured; Wreck keeps its own agent'
-      )
-      expect(lines).toEqual([
-        {
-          ...ECS_PLATFORM_FIELDS,
-          'log.level': 'info',
-          message: 'HTTP proxy configured; Wreck keeps its own agent'
-        }
-      ])
+      expect({
+        proxyLines: ecsLog.linesWithMessage(PROXY_MESSAGE),
+        retryingAgentLines: ecsLog.linesWithMessage(WRECK_AGENT_MESSAGE)
+      }).toEqual({
+        proxyLines: [ecsLine({ level: 'info', message: PROXY_MESSAGE })],
+        retryingAgentLines: []
+      })
     })
   })
 
